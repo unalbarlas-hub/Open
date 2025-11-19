@@ -1,16 +1,154 @@
-import { Text, View, StyleSheet, Image } from "react-native";
+import React from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 
-const EXPO_PUBLIC_BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
+export default function HomeScreen() {
+  const router = useRouter();
+  const [fromCity, setFromCity] = React.useState('');
+  const [toCity, setToCity] = React.useState('');
+  const [date, setDate] = React.useState(new Date().toISOString().split('T')[0]);
 
-export default function Index() {
-  console.log(EXPO_PUBLIC_BACKEND_URL, "EXPO_PUBLIC_BACKEND_URL");
+  const handleSearch = () => {
+    if (!fromCity || !toCity) {
+      alert('Lütfen nereden ve nereye gitmek istediğinizi seçin');
+      return;
+    }
+    // Navigate to search results
+    router.push(`/trips?from=${fromCity}&to=${toCity}&date=${date}`);
+  };
 
   return (
-    <View style={styles.container}>
-      <Image
-        source={require("../assets/images/app-image.png")}
-        style={styles.image}
-      />
+    <SafeAreaView style={styles.container}>
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.greeting}>Merhaba! 👋</Text>
+            <Text style={styles.subtitle}>Nereye seyahat etmek istersiniz?</Text>
+          </View>
+          <TouchableOpacity style={styles.profileButton}>
+            <Ionicons name="person-circle-outline" size={32} color="#2563eb" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Search Card */}
+        <View style={styles.searchCard}>
+          <View style={styles.searchHeader}>
+            <Ionicons name="bus" size={24} color="#2563eb" />
+            <Text style={styles.searchTitle}>Bilet Ara</Text>
+          </View>
+
+          {/* From City */}
+          <View style={styles.inputContainer}>
+            <View style={styles.inputIcon}>
+              <Ionicons name="location" size={20} color="#6b7280" />
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="Nereden?"
+              placeholderTextColor="#9ca3af"
+              value={fromCity}
+              onChangeText={setFromCity}
+            />
+          </View>
+
+          {/* Swap Button */}
+          <View style={styles.swapContainer}>
+            <TouchableOpacity 
+              style={styles.swapButton}
+              onPress={() => {
+                const temp = fromCity;
+                setFromCity(toCity);
+                setToCity(temp);
+              }}
+            >
+              <Ionicons name="swap-vertical" size={20} color="#2563eb" />
+            </TouchableOpacity>
+          </View>
+
+          {/* To City */}
+          <View style={styles.inputContainer}>
+            <View style={styles.inputIcon}>
+              <Ionicons name="location" size={20} color="#6b7280" />
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="Nereye?"
+              placeholderTextColor="#9ca3af"
+              value={toCity}
+              onChangeText={setToCity}
+            />
+          </View>
+
+          {/* Date */}
+          <View style={styles.inputContainer}>
+            <View style={styles.inputIcon}>
+              <Ionicons name="calendar" size={20} color="#6b7280" />
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="Tarih"
+              placeholderTextColor="#9ca3af"
+              value={date}
+              onChangeText={setDate}
+            />
+          </View>
+
+          {/* Search Button */}
+          <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
+            <Text style={styles.searchButtonText}>Sefer Ara</Text>
+            <Ionicons name="search" size={20} color="#fff" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Popular Routes */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Popüler Rotalar</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.routesScroll}>
+            <RouteCard from="Istanbul" to="Ankara" price="350" />
+            <RouteCard from="Istanbul" to="İzmir" price="400" />
+            <RouteCard from="Ankara" to="Antalya" price="450" />
+          </ScrollView>
+        </View>
+
+        {/* Features */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Özellikler</Text>
+          <View style={styles.featuresGrid}>
+            <FeatureCard icon="sparkles" title="AI Asistan" description="Akıllı seyahat önerileri" />
+            <FeatureCard icon="location" title="Canlı Takip" description="Araç konumunu görün" />
+            <FeatureCard icon="shield-checkmark" title="Güvenli Ödeme" description="%100 güvenli" />
+            <FeatureCard icon="star" title="En İyi Firmalar" description="Kaliteli hizmet" />
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function RouteCard({ from, to, price }: { from: string; to: string; price: string }) {
+  return (
+    <TouchableOpacity style={styles.routeCard}>
+      <View style={styles.routeHeader}>
+        <Text style={styles.routeCity}>{from}</Text>
+        <Ionicons name="arrow-forward" size={16} color="#6b7280" />
+        <Text style={styles.routeCity}>{to}</Text>
+      </View>
+      <Text style={styles.routePrice}>{price} ₺'den başlayan</Text>
+    </TouchableOpacity>
+  );
+}
+
+function FeatureCard({ icon, title, description }: { icon: any; title: string; description: string }) {
+  return (
+    <View style={styles.featureCard}>
+      <View style={styles.featureIcon}>
+        <Ionicons name={icon} size={24} color="#2563eb" />
+      </View>
+      <Text style={styles.featureTitle}>{title}</Text>
+      <Text style={styles.featureDescription}>{description}</Text>
     </View>
   );
 }
@@ -18,13 +156,191 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0c0c0c",
-    alignItems: "center",
-    justifyContent: "center",
+    backgroundColor: '#f8fafc',
   },
-  image: {
-    width: "100%",
-    height: "100%",
-    resizeMode: "contain",
+  content: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    paddingTop: 10,
+  },
+  greeting: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#0f172a',
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#64748b',
+    marginTop: 4,
+  },
+  profileButton: {
+    padding: 4,
+  },
+  searchCard: {
+    backgroundColor: '#fff',
+    margin: 20,
+    marginTop: 10,
+    padding: 20,
+    borderRadius: 20,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+  },
+  searchHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  searchTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#0f172a',
+    marginLeft: 8,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f1f5f9',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    marginBottom: 12,
+  },
+  inputIcon: {
+    marginRight: 12,
+  },
+  input: {
+    flex: 1,
+    height: 52,
+    fontSize: 16,
+    color: '#0f172a',
+  },
+  swapContainer: {
+    alignItems: 'center',
+    marginVertical: 4,
+  },
+  swapButton: {
+    backgroundColor: '#eff6ff',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchButton: {
+    backgroundColor: '#2563eb',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+    borderRadius: 12,
+    marginTop: 8,
+  },
+  searchButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    marginRight: 8,
+  },
+  section: {
+    marginTop: 24,
+    paddingHorizontal: 20,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#0f172a',
+    marginBottom: 16,
+  },
+  routesScroll: {
+    marginHorizontal: -20,
+    paddingHorizontal: 20,
+  },
+  routeCard: {
+    backgroundColor: '#fff',
+    padding: 16,
+    borderRadius: 12,
+    marginRight: 12,
+    width: 180,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
+  },
+  routeHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  routeCity: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#0f172a',
+    marginHorizontal: 4,
+  },
+  routePrice: {
+    fontSize: 12,
+    color: '#64748b',
+  },
+  featuresGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -6,
+  },
+  featureCard: {
+    backgroundColor: '#fff',
+    width: '48%',
+    padding: 16,
+    borderRadius: 12,
+    margin: '1%',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
+  },
+  featureIcon: {
+    backgroundColor: '#eff6ff',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  featureTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#0f172a',
+    marginBottom: 4,
+  },
+  featureDescription: {
+    fontSize: 12,
+    color: '#64748b',
   },
 });
