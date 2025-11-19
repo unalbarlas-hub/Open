@@ -38,7 +38,7 @@ export default function HomeScreen() {
             <Text style={styles.greeting}>Merhaba! 👋</Text>
             <Text style={styles.subtitle}>Nereye seyahat etmek istersiniz?</Text>
           </View>
-          <TouchableOpacity style={styles.profileButton}>
+          <TouchableOpacity style={styles.profileButton} onPress={handleProfilePress}>
             <Ionicons name="person-circle-outline" size={32} color="#2563eb" />
           </TouchableOpacity>
         </View>
