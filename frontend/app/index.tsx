@@ -370,6 +370,17 @@ const styles = StyleSheet.create({
     color: '#64748b',
     marginTop: 4,
   },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+    gap: 4,
+  },
+  locationText: {
+    fontSize: 14,
+    color: '#2563eb',
+    fontWeight: '500',
+  },
   profileButton: {
     padding: 4,
   },
