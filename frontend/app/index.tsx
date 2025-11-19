@@ -100,9 +100,20 @@ export default function HomeScreen() {
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.greeting}>Merhaba! 👋</Text>
-            <Text style={styles.subtitle}>Nereye seyahat etmek istersiniz?</Text>
+            <View style={styles.locationRow}>
+              {loadingLocation ? (
+                <ActivityIndicator size="small" color="#2563eb" />
+              ) : fromCity ? (
+                <>
+                  <Ionicons name="location" size={14} color="#2563eb" />
+                  <Text style={styles.locationText}>{fromCity}</Text>
+                </>
+              ) : (
+                <Text style={styles.subtitle}>Nereye seyahat etmek istersiniz?</Text>
+              )}
+            </View>
           </View>
           <TouchableOpacity style={styles.profileButton} onPress={handleProfilePress}>
             <Ionicons name="person-circle-outline" size={32} color="#2563eb" />
