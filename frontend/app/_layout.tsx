@@ -19,7 +19,6 @@ export default function RootLayout() {
               <Stack.Screen name="auth/register" options={{ headerShown: true, title: 'Kayıt Ol' }} />
               <Stack.Screen name="trips/search" options={{ headerShown: true, title: 'Sefer Sonuçları' }} />
               <Stack.Screen name="trips/[id]" options={{ headerShown: true, title: 'Sefer Detayı' }} />
-              <Stack.Screen name="bookings/[id]" options={{ headerShown: true, title: 'Biletim' }} />
               <Stack.Screen name="profile/index" options={{ headerShown: true, title: 'Profil' }} />
             </Stack>
           </AuthProvider>
