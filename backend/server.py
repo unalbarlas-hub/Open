@@ -355,6 +355,10 @@ async def get_trip_seats(trip_id: str):
         }
         await db.seat_maps.insert_one(seat_map)
     
+    # Remove MongoDB ObjectId to avoid serialization issues
+    if seat_map and "_id" in seat_map:
+        seat_map.pop("_id")
+    
     return seat_map
 
 # ===== BOOKING ENDPOINTS =====
