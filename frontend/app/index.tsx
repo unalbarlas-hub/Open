@@ -246,6 +246,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#0f172a',
   },
+  inputText: {
+    flex: 1,
+    height: 52,
+    fontSize: 16,
+    color: '#0f172a',
+    lineHeight: 52,
+  },
+  placeholder: {
+    color: '#9ca3af',
+  },
   swapContainer: {
     alignItems: 'center',
     marginVertical: 4,
