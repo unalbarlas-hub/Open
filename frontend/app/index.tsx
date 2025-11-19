@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../contexts/AuthContext';
 import CityPicker from '../components/CityPicker';
+import * as Location from 'expo-location';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -14,6 +15,68 @@ export default function HomeScreen() {
   const [date, setDate] = React.useState(new Date().toISOString().split('T')[0]);
   const [showFromPicker, setShowFromPicker] = React.useState(false);
   const [showToPicker, setShowToPicker] = React.useState(false);
+  const [loadingLocation, setLoadingLocation] = React.useState(false);
+
+  React.useEffect(() => {
+    requestLocationPermission();
+  }, []);
+
+  const requestLocationPermission = async () => {
+    try {
+      setLoadingLocation(true);
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+        const location = await Location.getCurrentPositionAsync({});
+        const { latitude, longitude } = location.coords;
+        
+        // Konuma göre şehir belirle (basit yaklaşım - gerçekte reverse geocoding kullanılır)
+        const nearestCity = getNearestCity(latitude, longitude);
+        if (nearestCity) {
+          setFromCity(nearestCity);
+        }
+      }
+    } catch (error) {
+      console.log('Konum alınamadı:', error);
+    } finally {
+      setLoadingLocation(false);
+    }
+  };
+
+  const getNearestCity = (lat: number, lng: number) => {
+    // Türk şehirlerinin koordinatları
+    const cities = [
+      { name: 'Istanbul', lat: 41.0082, lng: 28.9784 },
+      { name: 'Ankara', lat: 39.9334, lng: 32.8597 },
+      { name: 'İzmir', lat: 38.4237, lng: 27.1428 },
+      { name: 'Antalya', lat: 36.8969, lng: 30.7133 },
+      { name: 'Bursa', lat: 40.1826, lng: 29.0665 },
+    ];
+
+    let nearest = cities[0];
+    let minDistance = getDistance(lat, lng, nearest.lat, nearest.lng);
+
+    cities.forEach(city => {
+      const distance = getDistance(lat, lng, city.lat, city.lng);
+      if (distance < minDistance) {
+        minDistance = distance;
+        nearest = city;
+      }
+    });
+
+    return nearest.name;
+  };
+
+  const getDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371; // Dünya'nın yarıçapı (km)
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  };
 
   const handleSearch = () => {
     if (!fromCity || !toCity) {
