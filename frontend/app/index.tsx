@@ -129,6 +129,20 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
+
+      {/* City Pickers */}
+      <CityPicker
+        visible={showFromPicker}
+        onClose={() => setShowFromPicker(false)}
+        onSelect={(city) => setFromCity(city)}
+        title="Nereden?"
+      />
+      <CityPicker
+        visible={showToPicker}
+        onClose={() => setShowToPicker(false)}
+        onSelect={(city) => setToCity(city)}
+        title="Nereye?"
+      />
     </SafeAreaView>
   );
 }
