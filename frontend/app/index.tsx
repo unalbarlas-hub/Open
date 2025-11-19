@@ -54,18 +54,14 @@ export default function HomeScreen() {
           </View>
 
           {/* From City */}
-          <View style={styles.inputContainer}>
+          <TouchableOpacity style={styles.inputContainer} onPress={() => setShowFromPicker(true)}>
             <View style={styles.inputIcon}>
               <Ionicons name="location" size={20} color="#6b7280" />
             </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Nereden?"
-              placeholderTextColor="#9ca3af"
-              value={fromCity}
-              onChangeText={setFromCity}
-            />
-          </View>
+            <Text style={[styles.inputText, !fromCity && styles.placeholder]}>
+              {fromCity || 'Nereden?'}
+            </Text>
+          </TouchableOpacity>
 
           {/* Swap Button */}
           <View style={styles.swapContainer}>
@@ -82,18 +78,14 @@ export default function HomeScreen() {
           </View>
 
           {/* To City */}
-          <View style={styles.inputContainer}>
+          <TouchableOpacity style={styles.inputContainer} onPress={() => setShowToPicker(true)}>
             <View style={styles.inputIcon}>
               <Ionicons name="location" size={20} color="#6b7280" />
             </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Nereye?"
-              placeholderTextColor="#9ca3af"
-              value={toCity}
-              onChangeText={setToCity}
-            />
-          </View>
+            <Text style={[styles.inputText, !toCity && styles.placeholder]}>
+              {toCity || 'Nereye?'}
+            </Text>
+          </TouchableOpacity>
 
           {/* Date */}
           <View style={styles.inputContainer}>
