@@ -315,47 +315,30 @@ function TrendingRoute({ rank, from, to, growth, bookings }: { rank: number; fro
   );
 }
 
-function MiniTurkeyMap() {
-  const routes = [
-    { from: 'Istanbul', to: 'Ankara', x1: 70, y1: 40, x2: 85, y2: 50, weight: 3 },
-    { from: 'Istanbul', to: 'İzmir', x1: 70, y1: 40, x2: 50, y2: 60, weight: 2.5 },
-    { from: 'Ankara', to: 'Antalya', x1: 85, y1: 50, x2: 75, y2: 75, weight: 2 },
-  ];
-
+function RouteStatCard({ from, to, percentage, trips, color }: { from: string; to: string; percentage: number; trips: string; color: string }) {
   return (
-    <View style={styles.mapView}>
-      {/* Basit Türkiye haritası gösterimi */}
-      <View style={styles.mapBackground}>
-        {routes.map((route, index) => (
-          <View
-            key={index}
-            style={[
-              styles.routeLine,
-              {
-                left: route.x1 + '%',
-                top: route.y1 + '%',
-                width: Math.abs(route.x2 - route.x1) + '%',
-                height: Math.abs(route.y2 - route.y1) + '%',
-              },
-            ]}
-          />
-        ))}
-        
-        {/* Şehir noktaları */}
-        <View style={[styles.cityDot, { left: '70%', top: '40%' }]}>
-          <Text style={styles.cityLabel}>İST</Text>
+    <View style={styles.routeStatCard}>
+      <View style={styles.routeStatHeader}>
+        <View style={styles.routeStatCities}>
+          <Text style={styles.routeStatCity}>{from}</Text>
+          <Ionicons name="arrow-forward" size={16} color="#64748b" />
+          <Text style={styles.routeStatCity}>{to}</Text>
         </View>
-        <View style={[styles.cityDot, { left: '85%', top: '50%' }]}>
-          <Text style={styles.cityLabel}>ANK</Text>
-        </View>
-        <View style={[styles.cityDot, { left: '50%', top: '60%' }]}>
-          <Text style={styles.cityLabel}>İZM</Text>
-        </View>
-        <View style={[styles.cityDot, { left: '75%', top: '75%' }]}>
-          <Text style={styles.cityLabel}>AYT</Text>
+        <Text style={styles.routeStatTrips}>{trips}</Text>
+      </View>
+      
+      {/* Progress Bar */}
+      <View style={styles.progressBarContainer}>
+        <View style={[styles.progressBar, { width: `${percentage}%`, backgroundColor: color }]} />
+      </View>
+      
+      <View style={styles.routeStatFooter}>
+        <Text style={[styles.routeStatPercentage, { color }]}>%{percentage}</Text>
+        <View style={styles.routeStatBadge}>
+          <Ionicons name="trending-up" size={12} color={color} />
+          <Text style={[styles.routeStatBadgeText, { color }]}>Aktif</Text>
         </View>
       </View>
-      <Text style={styles.mapCaption}>Canlı trafik ve doluluk oranları</Text>
     </View>
   );
 }
