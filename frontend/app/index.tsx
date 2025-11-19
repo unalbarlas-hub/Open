@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../contexts/AuthContext';
+import CityPicker from '../components/CityPicker';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -11,6 +12,8 @@ export default function HomeScreen() {
   const [fromCity, setFromCity] = React.useState('');
   const [toCity, setToCity] = React.useState('');
   const [date, setDate] = React.useState(new Date().toISOString().split('T')[0]);
+  const [showFromPicker, setShowFromPicker] = React.useState(false);
+  const [showToPicker, setShowToPicker] = React.useState(false);
 
   const handleSearch = () => {
     if (!fromCity || !toCity) {
