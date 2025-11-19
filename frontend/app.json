@@ -23,6 +23,12 @@
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
+    "extra": {
+      "allowedOrigins": [
+        "https://app.emergent.sh",
+        "https://smart-ticket-app-2.preview.emergentagent.com"
+      ]
+    },
     "plugins": [
       "expo-router",
       [
