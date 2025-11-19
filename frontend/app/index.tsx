@@ -658,58 +658,76 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#10b981',
   },
-  mapContainer: {
+  routesStatsContainer: {
+    gap: 12,
+  },
+  routeStatCard: {
     backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 20,
+    padding: 16,
+    borderRadius: 12,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
-        shadowRadius: 8,
+        shadowRadius: 4,
       },
       android: {
-        elevation: 4,
+        elevation: 2,
       },
     }),
   },
-  mapView: {
+  routeStatHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 12,
   },
-  mapBackground: {
-    width: '100%',
-    height: 200,
-    backgroundColor: '#f1f5f9',
-    borderRadius: 12,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  routeLine: {
-    position: 'absolute',
-    borderBottomWidth: 2,
-    borderBottomColor: '#2563eb',
-    borderStyle: 'dashed',
-  },
-  cityDot: {
-    position: 'absolute',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#2563eb',
+  routeStatCities: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ translateX: -20 }, { translateY: -20 }],
+    gap: 8,
   },
-  cityLabel: {
-    fontSize: 10,
-    fontWeight: 'bold',
-    color: '#fff',
+  routeStatCity: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#0f172a',
   },
-  mapCaption: {
-    fontSize: 11,
+  routeStatTrips: {
+    fontSize: 12,
     color: '#64748b',
-    marginTop: 12,
-    textAlign: 'center',
+  },
+  progressBarContainer: {
+    height: 8,
+    backgroundColor: '#f1f5f9',
+    borderRadius: 4,
+    overflow: 'hidden',
+    marginBottom: 12,
+  },
+  progressBar: {
+    height: '100%',
+    borderRadius: 4,
+  },
+  routeStatFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  routeStatPercentage: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  routeStatBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f1f5f9',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    gap: 4,
+  },
+  routeStatBadgeText: {
+    fontSize: 11,
+    fontWeight: '600',
   },
 });
