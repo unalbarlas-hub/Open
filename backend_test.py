@@ -173,9 +173,12 @@ class TravelAppTester:
             }
             
             response = requests.post(f"{self.base_url}/trips/search", json=search_data)
+            print(f"DEBUG: Trip search response status: {response.status_code}")
+            print(f"DEBUG: Trip search response: {response.text[:500]}")
             
             if response.status_code == 200:
                 trips = response.json()
+                print(f"DEBUG: Found {len(trips)} trips")
                 if isinstance(trips, list) and len(trips) > 0:
                     # Verify trip data structure
                     first_trip = trips[0]
