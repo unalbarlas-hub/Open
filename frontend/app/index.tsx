@@ -206,11 +206,38 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Mini Turkey Map */}
+        {/* Top Routes Stats */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>En Çok Seyahat Edilen Hatlar</Text>
-          <View style={styles.mapContainer}>
-            <MiniTurkeyMap />
+          <View style={styles.routesStatsContainer}>
+            <RouteStatCard 
+              from="Istanbul" 
+              to="Ankara" 
+              percentage={35} 
+              trips="1,247 seyahat"
+              color="#2563eb"
+            />
+            <RouteStatCard 
+              from="Istanbul" 
+              to="İzmir" 
+              percentage={28} 
+              trips="982 seyahat"
+              color="#7c3aed"
+            />
+            <RouteStatCard 
+              from="Ankara" 
+              to="Antalya" 
+              percentage={22} 
+              trips="756 seyahat"
+              color="#0891b2"
+            />
+            <RouteStatCard 
+              from="İzmir" 
+              to="Antalya" 
+              percentage={15} 
+              trips="643 seyahat"
+              color="#059669"
+            />
           </View>
         </View>
 
