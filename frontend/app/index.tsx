@@ -171,14 +171,36 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Popular Routes */}
+        {/* Popular Routes with Stats */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Popüler Rotalar</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.routesScroll}>
-            <RouteCard from="Istanbul" to="Ankara" price="350" />
-            <RouteCard from="Istanbul" to="İzmir" price="400" />
-            <RouteCard from="Ankara" to="Antalya" price="450" />
+            <RouteCard from="Istanbul" to="Ankara" price="350" travelers={1247} rating={4.8} />
+            <RouteCard from="Istanbul" to="İzmir" price="400" travelers={982} rating={4.7} />
+            <RouteCard from="Ankara" to="Antalya" price="450" travelers={756} rating={4.9} />
+            <RouteCard from="İzmir" to="Antalya" price="380" travelers={643} rating={4.6} />
           </ScrollView>
+        </View>
+
+        {/* Trending This Week */}
+        <View style={styles.section}>
+          <View style={styles.trendHeader}>
+            <Ionicons name="trending-up" size={20} color="#ef4444" />
+            <Text style={styles.sectionTitle}>Bu Hafta Trend Olanlar</Text>
+          </View>
+          <View style={styles.trendingContainer}>
+            <TrendingRoute rank={1} from="Istanbul" to="Ankara" growth={"+23%"} bookings={342} />
+            <TrendingRoute rank={2} from="Ankara" to="İzmir" growth={"+18%"} bookings={278} />
+            <TrendingRoute rank={3} from="Bursa" to="Antalya" growth={"+15%"} bookings={195} />
+          </View>
+        </View>
+
+        {/* Mini Turkey Map */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>En Çok Seyahat Edilen Hatlar</Text>
+          <View style={styles.mapContainer}>
+            <MiniTurkeyMap />
+          </View>
         </View>
 
         {/* Features */}
