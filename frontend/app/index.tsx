@@ -1,22 +1,32 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { user, isAuthenticated } = useAuth();
   const [fromCity, setFromCity] = React.useState('');
   const [toCity, setToCity] = React.useState('');
   const [date, setDate] = React.useState(new Date().toISOString().split('T')[0]);
 
   const handleSearch = () => {
     if (!fromCity || !toCity) {
-      alert('Lütfen nereden ve nereye gitmek istediğinizi seçin');
+      Alert.alert('Eksik Bilgi', 'Lütfen nereden ve nereye gitmek istediğinizi seçin');
       return;
     }
     // Navigate to search results
-    router.push(`/trips?from=${fromCity}&to=${toCity}&date=${date}`);
+    router.push(`/trips/search?from=${fromCity}&to=${toCity}&date=${date}`);
+  };
+
+  const handleProfilePress = () => {
+    if (isAuthenticated) {
+      router.push('/profile/index');
+    } else {
+      router.push('/auth/login');
+    }
   };
 
   return (
