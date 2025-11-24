@@ -137,9 +137,14 @@ export default function BusFleet({ user, onLogout }) {
               </DialogTrigger>
             <DialogContent data-testid="add-bus-dialog">
               <DialogHeader>
-                <DialogTitle>Yeni Otobüs Satın Al</DialogTitle>
+                <DialogTitle>
+                  {isPurchase ? 'Yeni Otobüs Satın Al' : 'Mevcut Otobüs Ekle'}
+                </DialogTitle>
                 <DialogDescription>
-                  Şirket bakiyeniz: {company.balance.toLocaleString('tr-TR')} ₺
+                  {isPurchase 
+                    ? `Şirket bakiyeniz: ${company.balance.toLocaleString('tr-TR')} ₺`
+                    : 'Mevcut otobüsünüzü sisteme kaydedin (para kesilmez)'
+                  }
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleAddBus} className="space-y-4">
