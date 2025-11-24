@@ -254,13 +254,13 @@ export default function RouteManagement({ user, onLogout }) {
                       <SelectValue placeholder="Otobüs seçin" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Atanmamış</SelectItem>
+                      <SelectItem value="none">Atanmamış</SelectItem>
                       {buses && buses.length > 0 ? buses.map((bus) => (
                         <SelectItem key={bus.id} value={bus.id} data-testid={`bus-option-${bus.id}`}>
                           {bus.plate_number} ({bus.capacity} koltuk)
                         </SelectItem>
                       )) : (
-                        <SelectItem value="" disabled>Henüz otobüs eklenmemiş</SelectItem>
+                        <SelectItem value="no-buses" disabled>Henüz otobüs eklenmemiş</SelectItem>
                       )}
                     </SelectContent>
                   </Select>
