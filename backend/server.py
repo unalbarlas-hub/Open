@@ -266,11 +266,12 @@ async def create_player(player_data: PlayerCreate, user_id: str = Depends(get_cu
     
     await db.players.insert_one(player_dict)
     
-    # If owner, create company
+    # If owner, create basic company (onboarding will complete it)
     if player_data.role == "owner":
         company = Company(
             owner_player_id=player.id,
-            name=player_data.company_name
+            name=player_data.company_name,
+            onboarding_completed=False
         )
         company_dict = company.model_dump()
         company_dict['created_at'] = company_dict['created_at'].isoformat()
