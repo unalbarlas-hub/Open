@@ -151,6 +151,15 @@ export default function RouteManagement({ user, onLogout }) {
           </div>
 
           <div className="flex gap-2">
+            <Button 
+              variant="outline"
+              onClick={getAIRouteSuggestions}
+              data-testid="ai-route-suggestions-btn"
+            >
+              <Sparkles className="w-4 h-4 mr-2" />
+              AI Rota Önerileri
+            </Button>
+            
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
                 <Button data-testid="add-route-btn">
