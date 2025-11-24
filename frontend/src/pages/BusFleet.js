@@ -204,7 +204,7 @@ export default function BusFleet({ user, onLogout }) {
                   </div>
                 )}
                 <Button type="submit" className="w-full" data-testid="confirm-add-bus-btn">
-                  Satın Al
+                  {isPurchase ? 'Satın Al' : 'Sisteme Ekle'}
                 </Button>
               </form>
             </DialogContent>
