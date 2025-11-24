@@ -1,15 +1,18 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import bcrypt
+import jwt
+from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +22,595 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# JWT Configuration
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+JWT_ALGORITHM = os.environ.get('JWT_ALGORITHM', 'HS256')
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get('ACCESS_TOKEN_EXPIRE_MINUTES', 10080))
 
-# Create a router with the /api prefix
+# Security
+security = HTTPBearer()
+
+# Create the main app
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+# ==================== MODELS ====================
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+class UserRegister(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    email: str
+    name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class PlayerCreate(BaseModel):
+    company_name: str
+    role: str  # owner, accountant, ticketer, driver
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class Player(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    company_name: str
+    role: str
+    level: int = 1
+    xp: int = 0
+    balance: float = 10000.0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class Company(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    owner_player_id: str
+    name: str
+    balance: float = 50000.0
+    level: int = 1
+    total_revenue: float = 0.0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BusCreate(BaseModel):
+    plate_number: str
+    capacity: int
+    purchase_price: float
+
+class Bus(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    plate_number: str
+    capacity: int
+    condition: float = 100.0
+    purchase_price: float
+    current_value: float
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class RouteCreate(BaseModel):
+    from_city: str
+    to_city: str
+    distance: float
+    base_price: float
+
+class Route(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    from_city: str
+    to_city: str
+    distance: float
+    base_price: float
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TicketSell(BaseModel):
+    route_id: str
+    passenger_name: str
+    seat_number: int
+    price: float
+    commission_percent: float = 10.0  # %10
+    commission_fixed: float = 5.0  # 5 TL sabit
+
+class Ticket(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    route_id: str
+    seller_player_id: str
+    passenger_name: str
+    seat_number: int
+    price: float
+    commission_percent: float
+    commission_fixed: float
+    total_deductions: float
+    net_revenue: float
+    sale_timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    status: str = "sold"
+
+class Invoice(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    ticket_id: str
+    amount: float
+    commission_deducted: float
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AIPricingSuggestion(BaseModel):
+    route_id: str
+    current_demand: str = "medium"  # low, medium, high
+
+class AIDemandForecast(BaseModel):
+    route_id: str
+    days_ahead: int = 7
+
+class AIBusinessInsight(BaseModel):
+    company_id: str
+    focus_area: str = "general"  # general, revenue, efficiency
+
+# ==================== HELPER FUNCTIONS ====================
+
+def create_access_token(data: dict):
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id: str = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        return user_id
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+# ==================== AUTH ENDPOINTS ====================
+
+@api_router.post("/auth/register")
+async def register(user_data: UserRegister):
+    # Check if user exists
+    existing = await db.users.find_one({"email": user_data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    # Hash password
+    hashed = bcrypt.hashpw(user_data.password.encode('utf-8'), bcrypt.gensalt())
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    user = User(
+        email=user_data.email,
+        name=user_data.name
+    )
+    
+    user_dict = user.model_dump()
+    user_dict['password_hash'] = hashed.decode('utf-8')
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    
+    await db.users.insert_one(user_dict)
+    
+    token = create_access_token({"sub": user.id, "email": user.email})
+    
+    return {"user": user, "token": token}
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/auth/login")
+async def login(credentials: UserLogin):
+    user = await db.users.find_one({"email": credentials.email})
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    if not bcrypt.checkpw(credentials.password.encode('utf-8'), user['password_hash'].encode('utf-8')):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    return status_checks
+    token = create_access_token({"sub": user['id'], "email": user['email']})
+    
+    user_obj = User(id=user['id'], email=user['email'], name=user['name'])
+    
+    return {"user": user_obj, "token": token}
 
-# Include the router in the main app
+@api_router.get("/auth/me")
+async def get_me(user_id: str = Depends(get_current_user)):
+    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+# ==================== PLAYER ENDPOINTS ====================
+
+@api_router.post("/players", response_model=Player)
+async def create_player(player_data: PlayerCreate, user_id: str = Depends(get_current_user)):
+    player = Player(
+        user_id=user_id,
+        company_name=player_data.company_name,
+        role=player_data.role
+    )
+    
+    player_dict = player.model_dump()
+    player_dict['created_at'] = player_dict['created_at'].isoformat()
+    
+    await db.players.insert_one(player_dict)
+    
+    # If owner, create company
+    if player_data.role == "owner":
+        company = Company(
+            owner_player_id=player.id,
+            name=player_data.company_name
+        )
+        company_dict = company.model_dump()
+        company_dict['created_at'] = company_dict['created_at'].isoformat()
+        await db.companies.insert_one(company_dict)
+    
+    return player
+
+@api_router.get("/players/me", response_model=List[Player])
+async def get_my_players(user_id: str = Depends(get_current_user)):
+    players = await db.players.find({"user_id": user_id}, {"_id": 0}).to_list(100)
+    for p in players:
+        if isinstance(p['created_at'], str):
+            p['created_at'] = datetime.fromisoformat(p['created_at'])
+    return players
+
+@api_router.get("/players/{player_id}", response_model=Player)
+async def get_player(player_id: str, user_id: str = Depends(get_current_user)):
+    player = await db.players.find_one({"id": player_id}, {"_id": 0})
+    if not player:
+        raise HTTPException(status_code=404, detail="Player not found")
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    if isinstance(player['created_at'], str):
+        player['created_at'] = datetime.fromisoformat(player['created_at'])
+    return player
+
+# ==================== COMPANY ENDPOINTS ====================
+
+@api_router.get("/companies/my")
+async def get_my_companies(user_id: str = Depends(get_current_user)):
+    players = await db.players.find({"user_id": user_id}, {"_id": 0}).to_list(100)
+    player_ids = [p['id'] for p in players]
+    
+    companies = await db.companies.find({"owner_player_id": {"$in": player_ids}}, {"_id": 0}).to_list(100)
+    for c in companies:
+        if isinstance(c['created_at'], str):
+            c['created_at'] = datetime.fromisoformat(c['created_at'])
+    return companies
+
+@api_router.get("/companies/{company_id}")
+async def get_company(company_id: str, user_id: str = Depends(get_current_user)):
+    company = await db.companies.find_one({"id": company_id}, {"_id": 0})
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    # Check authorization
+    player = await db.players.find_one({"id": company['owner_player_id']})
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    if isinstance(company['created_at'], str):
+        company['created_at'] = datetime.fromisoformat(company['created_at'])
+    return company
+
+# ==================== BUS ENDPOINTS ====================
+
+@api_router.post("/buses", response_model=Bus)
+async def create_bus(bus_data: BusCreate, company_id: str, user_id: str = Depends(get_current_user)):
+    # Verify company ownership
+    company = await db.companies.find_one({"id": company_id})
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    player = await db.players.find_one({"id": company['owner_player_id']})
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Check if company has enough balance
+    if company['balance'] < bus_data.purchase_price:
+        raise HTTPException(status_code=400, detail="Insufficient company balance")
+    
+    bus = Bus(
+        company_id=company_id,
+        plate_number=bus_data.plate_number,
+        capacity=bus_data.capacity,
+        purchase_price=bus_data.purchase_price,
+        current_value=bus_data.purchase_price
+    )
+    
+    bus_dict = bus.model_dump()
+    bus_dict['created_at'] = bus_dict['created_at'].isoformat()
+    
+    await db.buses.insert_one(bus_dict)
+    
+    # Deduct from company balance
+    await db.companies.update_one(
+        {"id": company_id},
+        {"$inc": {"balance": -bus_data.purchase_price}}
+    )
+    
+    return bus
+
+@api_router.get("/buses/company/{company_id}", response_model=List[Bus])
+async def get_company_buses(company_id: str, user_id: str = Depends(get_current_user)):
+    # Verify authorization
+    company = await db.companies.find_one({"id": company_id})
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    player = await db.players.find_one({"id": company['owner_player_id']})
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    buses = await db.buses.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    for b in buses:
+        if isinstance(b['created_at'], str):
+            b['created_at'] = datetime.fromisoformat(b['created_at'])
+    return buses
+
+# ==================== ROUTE ENDPOINTS ====================
+
+@api_router.post("/routes", response_model=Route)
+async def create_route(route_data: RouteCreate, company_id: str, user_id: str = Depends(get_current_user)):
+    # Verify company ownership
+    company = await db.companies.find_one({"id": company_id})
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    player = await db.players.find_one({"id": company['owner_player_id']})
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    route = Route(
+        company_id=company_id,
+        from_city=route_data.from_city,
+        to_city=route_data.to_city,
+        distance=route_data.distance,
+        base_price=route_data.base_price
+    )
+    
+    route_dict = route.model_dump()
+    route_dict['created_at'] = route_dict['created_at'].isoformat()
+    
+    await db.routes.insert_one(route_dict)
+    return route
+
+@api_router.get("/routes/company/{company_id}", response_model=List[Route])
+async def get_company_routes(company_id: str, user_id: str = Depends(get_current_user)):
+    company = await db.companies.find_one({"id": company_id})
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    player = await db.players.find_one({"id": company['owner_player_id']})
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    routes = await db.routes.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    for r in routes:
+        if isinstance(r['created_at'], str):
+            r['created_at'] = datetime.fromisoformat(r['created_at'])
+    return routes
+
+@api_router.get("/routes/active/{company_id}", response_model=List[Route])
+async def get_active_routes(company_id: str):
+    routes = await db.routes.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    for r in routes:
+        if isinstance(r['created_at'], str):
+            r['created_at'] = datetime.fromisoformat(r['created_at'])
+    return routes
+
+# ==================== TICKET ENDPOINTS ====================
+
+@api_router.post("/tickets/sell", response_model=Ticket)
+async def sell_ticket(ticket_data: TicketSell, player_id: str, user_id: str = Depends(get_current_user)):
+    # Verify player
+    player = await db.players.find_one({"id": player_id})
+    if not player or player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Get route
+    route = await db.routes.find_one({"id": ticket_data.route_id})
+    if not route:
+        raise HTTPException(status_code=404, detail="Route not found")
+    
+    # Calculate deductions
+    commission_amount = (ticket_data.price * ticket_data.commission_percent / 100)
+    total_deductions = commission_amount + ticket_data.commission_fixed
+    net_revenue = ticket_data.price - total_deductions
+    
+    # Create ticket
+    ticket = Ticket(
+        route_id=ticket_data.route_id,
+        seller_player_id=player_id,
+        passenger_name=ticket_data.passenger_name,
+        seat_number=ticket_data.seat_number,
+        price=ticket_data.price,
+        commission_percent=ticket_data.commission_percent,
+        commission_fixed=ticket_data.commission_fixed,
+        total_deductions=total_deductions,
+        net_revenue=net_revenue
+    )
+    
+    ticket_dict = ticket.model_dump()
+    ticket_dict['sale_timestamp'] = ticket_dict['sale_timestamp'].isoformat()
+    
+    await db.tickets.insert_one(ticket_dict)
+    
+    # Create invoice
+    invoice = Invoice(
+        ticket_id=ticket.id,
+        amount=ticket_data.price,
+        commission_deducted=total_deductions
+    )
+    
+    invoice_dict = invoice.model_dump()
+    invoice_dict['created_at'] = invoice_dict['created_at'].isoformat()
+    
+    await db.invoices.insert_one(invoice_dict)
+    
+    # Update company balance and revenue
+    await db.companies.update_one(
+        {"id": route['company_id']},
+        {
+            "$inc": {
+                "balance": net_revenue,
+                "total_revenue": ticket_data.price
+            }
+        }
+    )
+    
+    # Give XP to player
+    xp_gain = int(ticket_data.price / 10)  # 10 TL = 1 XP
+    await db.players.update_one(
+        {"id": player_id},
+        {"$inc": {"xp": xp_gain, "balance": net_revenue * 0.1}}  # Player gets 10% of net
+    )
+    
+    return ticket
+
+@api_router.get("/tickets/player/{player_id}", response_model=List[Ticket])
+async def get_player_tickets(player_id: str, user_id: str = Depends(get_current_user)):
+    player = await db.players.find_one({"id": player_id})
+    if not player or player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    tickets = await db.tickets.find({"seller_player_id": player_id}, {"_id": 0}).to_list(100)
+    for t in tickets:
+        if isinstance(t['sale_timestamp'], str):
+            t['sale_timestamp'] = datetime.fromisoformat(t['sale_timestamp'])
+    return tickets
+
+# ==================== AI ENDPOINTS (CLAUDE) ====================
+
+@api_router.post("/ai/pricing-suggestion")
+async def get_pricing_suggestion(data: AIPricingSuggestion, user_id: str = Depends(get_current_user)):
+    route = await db.routes.find_one({"id": data.route_id}, {"_id": 0})
+    if not route:
+        raise HTTPException(status_code=404, detail="Route not found")
+    
+    # Initialize Claude
+    chat = LlmChat(
+        api_key=os.environ.get('EMERGENT_LLM_KEY'),
+        session_id=f"pricing_{data.route_id}",
+        system_message="You are a pricing expert for a bus company. Provide data-driven pricing suggestions."
+    ).with_model("anthropic", "claude-3-7-sonnet-20250219")
+    
+    prompt = f"""
+    Route: {route['from_city']} to {route['to_city']}
+    Distance: {route['distance']} km
+    Current base price: {route['base_price']} TL
+    Current demand: {data.current_demand}
+    
+    Suggest an optimal price for this route considering the demand level.
+    Provide a specific price recommendation and brief explanation (max 3 sentences).
+    """
+    
+    message = UserMessage(text=prompt)
+    response = await chat.send_message(message)
+    
+    return {"suggestion": response, "route": route}
+
+@api_router.post("/ai/demand-forecast")
+async def get_demand_forecast(data: AIDemandForecast, user_id: str = Depends(get_current_user)):
+    route = await db.routes.find_one({"id": data.route_id}, {"_id": 0})
+    if not route:
+        raise HTTPException(status_code=404, detail="Route not found")
+    
+    # Get historical tickets
+    tickets = await db.tickets.find({"route_id": data.route_id}, {"_id": 0}).to_list(1000)
+    
+    chat = LlmChat(
+        api_key=os.environ.get('EMERGENT_LLM_KEY'),
+        session_id=f"forecast_{data.route_id}",
+        system_message="You are a demand forecasting expert for transportation."
+    ).with_model("anthropic", "claude-3-7-sonnet-20250219")
+    
+    prompt = f"""
+    Route: {route['from_city']} to {route['to_city']}
+    Historical sales: {len(tickets)} tickets
+    Forecast period: Next {data.days_ahead} days
+    
+    Provide a demand forecast (low/medium/high) for each of the next {data.days_ahead} days.
+    Format: Day 1: [level], Day 2: [level], etc.
+    """
+    
+    message = UserMessage(text=prompt)
+    response = await chat.send_message(message)
+    
+    return {"forecast": response, "route": route}
+
+@api_router.post("/ai/business-insight")
+async def get_business_insight(data: AIBusinessInsight, user_id: str = Depends(get_current_user)):
+    company = await db.companies.find_one({"id": data.company_id}, {"_id": 0})
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    # Verify authorization
+    player = await db.players.find_one({"id": company['owner_player_id']})
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Get company data
+    buses = await db.buses.find({"company_id": data.company_id}, {"_id": 0}).to_list(100)
+    routes = await db.routes.find({"company_id": data.company_id}, {"_id": 0}).to_list(100)
+    
+    chat = LlmChat(
+        api_key=os.environ.get('EMERGENT_LLM_KEY'),
+        session_id=f"insight_{data.company_id}",
+        system_message="You are a business consultant specializing in transportation companies."
+    ).with_model("anthropic", "claude-3-7-sonnet-20250219")
+    
+    prompt = f"""
+    Company: {company['name']}
+    Current balance: {company['balance']} TL
+    Total revenue: {company['total_revenue']} TL
+    Level: {company['level']}
+    Fleet size: {len(buses)} buses
+    Active routes: {len(routes)} routes
+    Focus area: {data.focus_area}
+    
+    Provide 3 actionable business insights to improve the company performance.
+    Keep each insight to 2 sentences maximum.
+    """
+    
+    message = UserMessage(text=prompt)
+    response = await chat.send_message(message)
+    
+    return {"insights": response, "company": company}
+
+# ==================== STATS ENDPOINTS ====================
+
+@api_router.get("/stats/dashboard/{player_id}")
+async def get_dashboard_stats(player_id: str, user_id: str = Depends(get_current_user)):
+    player = await db.players.find_one({"id": player_id}, {"_id": 0})
+    if not player or player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Get player's company
+    company = None
+    if player['role'] == 'owner':
+        company = await db.companies.find_one({"owner_player_id": player_id}, {"_id": 0})
+    
+    # Get tickets sold by this player
+    tickets = await db.tickets.find({"seller_player_id": player_id}, {"_id": 0}).to_list(1000)
+    
+    total_sales = sum(t['price'] for t in tickets)
+    total_tickets = len(tickets)
+    
+    return {
+        "player": player,
+        "company": company,
+        "total_tickets_sold": total_tickets,
+        "total_sales": total_sales,
+        "xp_to_next_level": (player['level'] * 1000) - player['xp']
+    }
+
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +621,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
