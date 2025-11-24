@@ -224,6 +224,26 @@ export default function RouteManagement({ user, onLogout }) {
                     required
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="bus_id">Otobüs (Opsiyonel)</Label>
+                  <Select
+                    value={formData.bus_id}
+                    onValueChange={(value) => setFormData({ ...formData, bus_id: value })}
+                    data-testid="bus-select"
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Otobüs seçin" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Atanmamış</SelectItem>
+                      {buses.map((bus) => (
+                        <SelectItem key={bus.id} value={bus.id} data-testid={`bus-option-${bus.id}`}>
+                          {bus.plate_number} ({bus.capacity} koltuk)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <Button type="submit" className="w-full" data-testid="confirm-add-route-btn">
                   Ekle
                 </Button>
