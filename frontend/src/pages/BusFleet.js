@@ -18,6 +18,7 @@ export default function BusFleet({ user, onLogout }) {
   const [buses, setBuses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [isPurchase, setIsPurchase] = useState(true); // true = satın al, false = mevcut ekle
   const [formData, setFormData] = useState({
     plate_number: '',
     capacity: 45,
