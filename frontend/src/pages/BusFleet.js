@@ -207,7 +207,7 @@ export default function BusFleet({ user, onLogout }) {
                       <span className="text-green-400" data-testid={`bus-condition-${bus.id}`}>
                         %{bus.condition}
                       </span>
-                    </al>
+                    </div>
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Alış Fiyatı:</span>
                       <span data-testid={`bus-purchase-price-${bus.id}`}>
