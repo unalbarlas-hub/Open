@@ -54,14 +54,14 @@ export default function Auth({ onLogin }) {
           <div className="inline-block p-4 bg-primary/20 rounded-2xl mb-4 animate-float">
             <Bus className="w-12 h-12 text-primary" />
           </div>
-          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-2">Otobüs İmparatorluğu</h1>
-          <p className="text-muted-foreground">Şirketini yönet, büyüt ve kazan!</p>
+          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-2">Abilet</h1>
+          <p className="text-muted-foreground">Şeffaf komisyon, kolay yönetim</p>
         </div>
 
         <Card className="bg-card/50 backdrop-blur-lg border-border">
           <CardHeader>
             <CardTitle className="text-2xl">Hoş Geldiniz</CardTitle>
-            <CardDescription>Oyuna giriş yapın veya yeni hesap oluşturun</CardDescription>
+            <CardDescription>Abilet platformuna giriş yapın veya yeni hesap oluşturun</CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="login" className="w-full">
@@ -158,6 +158,10 @@ export default function Auth({ onLogin }) {
             </Tabs>
           </CardContent>
         </Card>
+
+        <p className="text-center text-sm text-muted-foreground mt-4">
+          Abilet - Şeffaf komisyon sistemi ile çalışan bilet satış platformu
+        </p>
       </div>
     </div>
   );
