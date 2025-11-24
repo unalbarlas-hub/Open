@@ -150,13 +150,14 @@ export default function RouteManagement({ user, onLogout }) {
             <p className="text-muted-foreground mt-1">Rotalarınızı yönetin</p>
           </div>
 
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button data-testid="add-route-btn">
-                <Plus className="w-4 h-4 mr-2" />
-                Rota Ekle
-              </Button>
-            </DialogTrigger>
+          <div className="flex gap-2">
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button data-testid="add-route-btn">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Rota Ekle
+                </Button>
+              </DialogTrigger>
             <DialogContent data-testid="add-route-dialog">
               <DialogHeader>
                 <DialogTitle>Yeni Rota Ekle</DialogTitle>
