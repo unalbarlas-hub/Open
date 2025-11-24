@@ -61,6 +61,10 @@ export default function RouteManagement({ user, onLogout }) {
         setCompany(myCompany);
         const routesResponse = await axios.get(`${API}/routes/company/${myCompany.id}`);
         setRoutes(routesResponse.data);
+        
+        // Get buses
+        const busesResponse = await axios.get(`${API}/buses/company/${myCompany.id}`);
+        setBuses(busesResponse.data);
       }
     } catch (error) {
       toast.error('Veriler yüklenemedi');
