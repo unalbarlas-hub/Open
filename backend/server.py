@@ -145,15 +145,20 @@ class Ticket(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     route_id: str
     seller_player_id: str
+    company_id: str
     passenger_name: str
+    passenger_phone: str = ""
+    passenger_id_number: str = ""
     seat_number: int
     price: float
-    commission_percent: float
-    commission_fixed: float
+    platform_commission: float  # Abilet %5
+    agent_commission: float  # Biletçi %10
     total_deductions: float
-    net_revenue: float
+    company_net_revenue: float  # Şirket net %85
+    agent_earning: float  # Biletçi kazancı
     sale_timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     status: str = "sold"
+    invoice_number: str = ""
 
 class Invoice(BaseModel):
     model_config = ConfigDict(extra="ignore")
