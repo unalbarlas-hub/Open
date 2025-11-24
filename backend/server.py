@@ -67,14 +67,36 @@ class Player(BaseModel):
     balance: float = 10000.0
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class CompanyCreate(BaseModel):
+    name: str
+    tax_number: str
+    tax_office: str
+    iban: str
+    authorized_person_name: str
+    authorized_person_phone: str
+    authorized_person_email: str
+    address: Optional[str] = ""
+    trade_registry_number: Optional[str] = ""
+
 class Company(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     owner_player_id: str
     name: str
+    tax_number: str = ""
+    tax_office: str = ""
+    iban: str = ""
+    authorized_person_name: str = ""
+    authorized_person_phone: str = ""
+    authorized_person_email: str = ""
+    address: str = ""
+    trade_registry_number: str = ""
     balance: float = 50000.0
     level: int = 1
     total_revenue: float = 0.0
+    platform_commission_percent: float = 5.0  # Abilet komisyonu
+    agent_commission_percent: float = 10.0  # Biletçi komisyonu
+    onboarding_completed: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class BusCreate(BaseModel):
