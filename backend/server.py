@@ -120,11 +120,13 @@ class RouteCreate(BaseModel):
     to_city: str
     distance: float
     base_price: float
+    bus_id: Optional[str] = None
 
 class Route(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     company_id: str
+    bus_id: Optional[str] = None
     from_city: str
     to_city: str
     distance: float
