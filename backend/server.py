@@ -479,6 +479,24 @@ async def get_active_routes(company_id: str):
             r['created_at'] = datetime.fromisoformat(r['created_at'])
     return routes
 
+@api_router.get("/routes/bus/{bus_id}", response_model=List[Route])
+async def get_bus_routes(bus_id: str, user_id: str = Depends(get_current_user)):
+    # Verify bus ownership
+    bus = await db.buses.find_one({"id": bus_id})
+    if not bus:
+        raise HTTPException(status_code=404, detail="Bus not found")
+    
+    company = await db.companies.find_one({"id": bus['company_id']})
+    player = await db.players.find_one({"id": company['owner_player_id']})
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    routes = await db.routes.find({"bus_id": bus_id}, {"_id": 0}).to_list(100)
+    for r in routes:
+        if isinstance(r['created_at'], str):
+            r['created_at'] = datetime.fromisoformat(r['created_at'])
+    return routes
+
 # ==================== TICKET ENDPOINTS ====================
 
 @api_router.post("/tickets/sell", response_model=Ticket)
