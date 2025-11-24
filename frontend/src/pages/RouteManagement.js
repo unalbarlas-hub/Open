@@ -83,13 +83,13 @@ export default function RouteManagement({ user, onLogout }) {
     }
 
     try {
-      // bus_id boşsa null gönder
+      // bus_id boşsa veya "none" ise null gönder
       const routeData = {
         from_city: formData.from_city,
         to_city: formData.to_city,
         distance: formData.distance,
         base_price: formData.base_price,
-        bus_id: formData.bus_id || null
+        bus_id: (formData.bus_id && formData.bus_id !== 'none') ? formData.bus_id : null
       };
       
       await axios.post(`${API}/routes?company_id=${company.id}`, routeData);
