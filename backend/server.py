@@ -300,6 +300,42 @@ async def get_player(player_id: str, user_id: str = Depends(get_current_user)):
 
 # ==================== COMPANY ENDPOINTS ====================
 
+@api_router.post("/companies/{company_id}/complete-onboarding")
+async def complete_company_onboarding(
+    company_id: str,
+    company_data: CompanyCreate,
+    user_id: str = Depends(get_current_user)
+):
+    company = await db.companies.find_one({"id": company_id})
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    player = await db.players.find_one({"id": company['owner_player_id']})
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Update company with full details
+    update_data = {
+        "name": company_data.name,
+        "tax_number": company_data.tax_number,
+        "tax_office": company_data.tax_office,
+        "iban": company_data.iban,
+        "authorized_person_name": company_data.authorized_person_name,
+        "authorized_person_phone": company_data.authorized_person_phone,
+        "authorized_person_email": company_data.authorized_person_email,
+        "address": company_data.address,
+        "trade_registry_number": company_data.trade_registry_number,
+        "onboarding_completed": True
+    }
+    
+    await db.companies.update_one({"id": company_id}, {"$set": update_data})
+    
+    updated_company = await db.companies.find_one({"id": company_id}, {"_id": 0})
+    if isinstance(updated_company['created_at'], str):
+        updated_company['created_at'] = datetime.fromisoformat(updated_company['created_at'])
+    
+    return updated_company
+
 @api_router.get("/companies/my")
 async def get_my_companies(user_id: str = Depends(get_current_user)):
     players = await db.players.find({"user_id": user_id}, {"_id": 0}).to_list(100)
