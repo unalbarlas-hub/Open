@@ -72,10 +72,11 @@ export default function BusFleet({ user, onLogout }) {
     }
 
     try {
-      await axios.post(`${API}/buses?company_id=${company.id}`, formData);
-      toast.success('Otobüs satın alındı!');
+      await axios.post(`${API}/buses?company_id=${company.id}&is_purchase=${isPurchase}`, formData);
+      toast.success(isPurchase ? 'Otobüs satın alındı!' : 'Otobüs sisteme eklendi!');
       setDialogOpen(false);
       setFormData({ plate_number: '', capacity: 45, purchase_price: 500000 });
+      setIsPurchase(true);
       loadData();
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Hata oluştu');
