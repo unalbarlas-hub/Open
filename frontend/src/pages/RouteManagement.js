@@ -16,8 +16,11 @@ export default function RouteManagement({ user, onLogout }) {
   const [currentPlayer, setCurrentPlayer] = useState(null);
   const [company, setCompany] = useState(null);
   const [routes, setRoutes] = useState([]);
+  const [buses, setBuses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [aiSuggestionsOpen, setAiSuggestionsOpen] = useState(false);
+  const [routeSuggestions, setRouteSuggestions] = useState(null);
   const [pricingSuggestion, setPricingSuggestion] = useState(null);
   const [selectedRoute, setSelectedRoute] = useState(null);
   const [formData, setFormData] = useState({
@@ -25,6 +28,7 @@ export default function RouteManagement({ user, onLogout }) {
     to_city: '',
     distance: 100,
     base_price: 100,
+    bus_id: '',
   });
 
   useEffect(() => {
