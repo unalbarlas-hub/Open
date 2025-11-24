@@ -176,24 +176,33 @@ export default function BusFleet({ user, onLogout }) {
                     required
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="purchase_price">Fiyat (₺)</Label>
-                  <Input
-                    id="purchase_price"
-                    data-testid="purchase-price-input"
-                    type="number"
-                    min="100000"
-                    step="10000"
-                    value={formData.purchase_price}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        purchase_price: parseFloat(e.target.value),
-                      })
-                    }
-                    required
-                  />
-                </div>
+                {isPurchase && (
+                  <div className="space-y-2">
+                    <Label htmlFor="purchase_price">Fiyat (₺)</Label>
+                    <Input
+                      id="purchase_price"
+                      data-testid="purchase-price-input"
+                      type="number"
+                      min="100000"
+                      step="10000"
+                      value={formData.purchase_price}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          purchase_price: parseFloat(e.target.value),
+                        })
+                      }
+                      required
+                    />
+                  </div>
+                )}
+                {!isPurchase && (
+                  <div className="bg-green-500/10 border border-green-500/30 p-3 rounded-lg">
+                    <p className="text-sm text-green-400">
+                      ℹ️ Mevcut otobüsünüzü ekliyorsunuz. Bakiyenizden para kesilmeyecek.
+                    </p>
+                  </div>
+                )}
                 <Button type="submit" className="w-full" data-testid="confirm-add-bus-btn">
                   Satın Al
                 </Button>
