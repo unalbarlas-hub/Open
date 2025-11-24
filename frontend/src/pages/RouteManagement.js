@@ -353,7 +353,6 @@ export default function RouteManagement({ user, onLogout }) {
           </DialogContent>
         </Dialog>
       </div>
-    </div>
     </Layout>
   );
 }
