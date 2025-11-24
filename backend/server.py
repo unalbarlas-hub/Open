@@ -434,8 +434,15 @@ async def create_route(route_data: RouteCreate, company_id: str, user_id: str = 
     if player['user_id'] != user_id:
         raise HTTPException(status_code=403, detail="Not authorized")
     
+    # If bus_id provided, verify it belongs to company
+    if route_data.bus_id:
+        bus = await db.buses.find_one({"id": route_data.bus_id})
+        if not bus or bus['company_id'] != company_id:
+            raise HTTPException(status_code=404, detail="Bus not found or doesn't belong to company")
+    
     route = Route(
         company_id=company_id,
+        bus_id=route_data.bus_id,
         from_city=route_data.from_city,
         to_city=route_data.to_city,
         distance=route_data.distance,
