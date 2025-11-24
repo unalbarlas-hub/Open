@@ -35,15 +35,15 @@ export default function CreatePlayerDialog({ open, onOpenChange, onSuccess }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-testid="create-player-dialog" className="z-[100]">
+    <Dialog open={open} onOpenChange={onOpenChange} modal={true}>
+      <DialogContent data-testid="create-player-dialog" className="z-[200] pointer-events-auto">
         <DialogHeader>
           <DialogTitle>Yeni Oyuncu Profili</DialogTitle>
           <DialogDescription>
             Şirket adınızı ve rolünüzü seçin
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 relative z-10">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="company_name">Şirket Adı</Label>
             <Input
