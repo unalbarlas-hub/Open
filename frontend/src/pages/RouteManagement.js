@@ -322,6 +322,26 @@ export default function RouteManagement({ user, onLogout }) {
             ))
           )}
         </div>
+
+        {/* AI Route Suggestions Dialog */}
+        <Dialog open={aiSuggestionsOpen} onOpenChange={setAiSuggestionsOpen}>
+          <DialogContent className="max-w-2xl" data-testid="ai-route-suggestions-dialog">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-primary" />
+                AI Rota Önerileri
+              </DialogTitle>
+              <DialogDescription>
+                Şirketiniz için karlı rota önerileri
+              </DialogDescription>
+            </DialogHeader>
+            {routeSuggestions && (
+              <div className="bg-muted/50 p-4 rounded-lg border border-border max-h-[400px] overflow-y-auto" data-testid="ai-route-suggestions-content">
+                <pre className="text-sm whitespace-pre-wrap font-sans">{routeSuggestions}</pre>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </Layout>
   );
