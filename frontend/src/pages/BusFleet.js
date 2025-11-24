@@ -255,6 +255,15 @@ export default function BusFleet({ user, onLogout }) {
                       </span>
                     </div>
                   </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full mt-3"
+                    onClick={() => window.location.href = `/routes?bus_id=${bus.id}`}
+                    data-testid={`view-bus-routes-${bus.id}`}
+                  >
+                    Rotalarını Görüntüle
+                  </Button>
                 </CardContent>
               </Card>
             ))
