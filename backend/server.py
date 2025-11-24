@@ -482,22 +482,39 @@ async def sell_ticket(ticket_data: TicketSell, player_id: str, user_id: str = De
     if not route:
         raise HTTPException(status_code=404, detail="Route not found")
     
-    # Calculate deductions
-    commission_amount = (ticket_data.price * ticket_data.commission_percent / 100)
-    total_deductions = commission_amount + ticket_data.commission_fixed
-    net_revenue = ticket_data.price - total_deductions
+    # Get company
+    company = await db.companies.find_one({"id": route['company_id']})
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    # Calculate commissions (Abilet transparent commission system)
+    platform_commission_percent = company.get('platform_commission_percent', 5.0)
+    agent_commission_percent = company.get('agent_commission_percent', 10.0)
+    
+    platform_commission = ticket_data.price * (platform_commission_percent / 100)  # Abilet %5
+    agent_commission = ticket_data.price * (agent_commission_percent / 100)  # Biletçi %10
+    total_deductions = platform_commission + agent_commission
+    company_net_revenue = ticket_data.price - total_deductions  # Şirket net %85
+    
+    # Generate invoice number
+    invoice_number = f"ABL-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
     
     # Create ticket
     ticket = Ticket(
         route_id=ticket_data.route_id,
+        company_id=route['company_id'],
         seller_player_id=player_id,
         passenger_name=ticket_data.passenger_name,
+        passenger_phone=ticket_data.passenger_phone,
+        passenger_id_number=ticket_data.passenger_id_number,
         seat_number=ticket_data.seat_number,
         price=ticket_data.price,
-        commission_percent=ticket_data.commission_percent,
-        commission_fixed=ticket_data.commission_fixed,
+        platform_commission=platform_commission,
+        agent_commission=agent_commission,
         total_deductions=total_deductions,
-        net_revenue=net_revenue
+        company_net_revenue=company_net_revenue,
+        agent_earning=agent_commission,
+        invoice_number=invoice_number
     )
     
     ticket_dict = ticket.model_dump()
@@ -522,17 +539,17 @@ async def sell_ticket(ticket_data: TicketSell, player_id: str, user_id: str = De
         {"id": route['company_id']},
         {
             "$inc": {
-                "balance": net_revenue,
+                "balance": company_net_revenue,
                 "total_revenue": ticket_data.price
             }
         }
     )
     
-    # Give XP to player
+    # Give XP and earnings to player (agent gets their commission)
     xp_gain = int(ticket_data.price / 10)  # 10 TL = 1 XP
     await db.players.update_one(
         {"id": player_id},
-        {"$inc": {"xp": xp_gain, "balance": net_revenue * 0.1}}  # Player gets 10% of net
+        {"$inc": {"xp": xp_gain, "balance": agent_commission}}
     )
     
     return ticket
