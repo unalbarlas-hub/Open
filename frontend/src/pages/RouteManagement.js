@@ -85,10 +85,23 @@ export default function RouteManagement({ user, onLogout }) {
       await axios.post(`${API}/routes?company_id=${company.id}`, formData);
       toast.success('Rota eklendi!');
       setDialogOpen(false);
-      setFormData({ from_city: '', to_city: '', distance: 100, base_price: 100 });
+      setFormData({ from_city: '', to_city: '', distance: 100, base_price: 100, bus_id: '' });
       loadData();
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Hata oluştu');
+    }
+  };
+
+  const getAIRouteSuggestions = async () => {
+    if (!company) return;
+    
+    try {
+      const response = await axios.post(`${API}/ai/route-suggestions?company_id=${company.id}`);
+      setRouteSuggestions(response.data.suggestions);
+      setAiSuggestionsOpen(true);
+      toast.success('AI rota önerileri alındı!');
+    } catch (error) {
+      toast.error('AI önerileri alınamadı');
     }
   };
 
