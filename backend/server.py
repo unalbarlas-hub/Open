@@ -636,6 +636,106 @@ async def get_demand_forecast(data: AIDemandForecast, user_id: str = Depends(get
     
     return {"forecast": response, "route": route}
 
+@api_router.post("/ai/route-suggestions")
+async def get_route_suggestions(company_id: str, user_id: str = Depends(get_current_user)):
+    """AI-powered route suggestions based on company data and market analysis"""
+    company = await db.companies.find_one({"id": company_id}, {"_id": 0})
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    # Verify authorization
+    player = await db.players.find_one({"id": company['owner_player_id']})
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Get company buses and existing routes
+    buses = await db.buses.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    routes = await db.routes.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    
+    chat = LlmChat(
+        api_key=os.environ.get('EMERGENT_LLM_KEY'),
+        session_id=f"route_suggest_{company_id}",
+        system_message="You are a transportation route planning expert. Suggest profitable bus routes."
+    ).with_model("anthropic", "claude-3-7-sonnet-20250219")
+    
+    prompt = f"""
+    Company: {company['name']}
+    Fleet size: {len(buses)} buses
+    Bus capacities: {[b.get('capacity') for b in buses]}
+    Current routes: {len(routes)} active routes
+    Current routes list: {[f"{r['from_city']}-{r['to_city']}" for r in routes]}
+    
+    Suggest 3 profitable bus routes for Turkey market with:
+    1. Popular city pairs with high demand
+    2. Optimal distance (200-600 km ideal)
+    3. Suggested base ticket price
+    4. Expected profitability
+    
+    Format each suggestion as:
+    Route X: [From] → [To]
+    Distance: [X] km
+    Suggested Price: [X] TL
+    Reason: [Brief explanation]
+    """
+    
+    message = UserMessage(text=prompt)
+    response = await chat.send_message(message)
+    
+    return {
+        "suggestions": response,
+        "company": company,
+        "fleet_count": len(buses),
+        "existing_routes": len(routes)
+    }
+
+@api_router.post("/ai/route-and-pricing")
+async def get_route_and_pricing(route_id: str, bus_id: Optional[str] = None, user_id: str = Depends(get_current_user)):
+    """Combined AI suggestion for both route optimization and pricing"""
+    route = await db.routes.find_one({"id": route_id}, {"_id": 0})
+    if not route:
+        raise HTTPException(status_code=404, detail="Route not found")
+    
+    bus = None
+    if bus_id:
+        bus = await db.buses.find_one({"id": bus_id}, {"_id": 0})
+    elif route.get('bus_id'):
+        bus = await db.buses.find_one({"id": route['bus_id']}, {"_id": 0})
+    
+    # Get historical data
+    tickets = await db.tickets.find({"route_id": route_id}, {"_id": 0}).to_list(1000)
+    
+    chat = LlmChat(
+        api_key=os.environ.get('EMERGENT_LLM_KEY'),
+        session_id=f"route_pricing_{route_id}",
+        system_message="You are an expert in transportation pricing and route optimization."
+    ).with_model("anthropic", "claude-3-7-sonnet-20250219")
+    
+    prompt = f"""
+    Route: {route['from_city']} → {route['to_city']}
+    Distance: {route['distance']} km
+    Current Price: {route['base_price']} TL
+    Bus Capacity: {bus.get('capacity', 'N/A') if bus else 'Not assigned'} seats
+    Historical Sales: {len(tickets)} tickets sold
+    
+    Provide comprehensive suggestions:
+    1. Optimal pricing strategy (considering distance and demand)
+    2. Best departure times (if applicable)
+    3. Seasonal pricing recommendations
+    4. Profitability improvements
+    
+    Keep response concise (max 4 points).
+    """
+    
+    message = UserMessage(text=prompt)
+    response = await chat.send_message(message)
+    
+    return {
+        "route_optimization": response,
+        "route": route,
+        "bus": bus,
+        "sales_history": len(tickets)
+    }
+
 @api_router.post("/ai/business-insight")
 async def get_business_insight(data: AIBusinessInsight, user_id: str = Depends(get_current_user)):
     company = await db.companies.find_one({"id": data.company_id}, {"_id": 0})
