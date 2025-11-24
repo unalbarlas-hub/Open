@@ -1,100 +1,100 @@
 {
   "summary": {
     "total_tests": 15,
-    "passed_tests": 14,
-    "success_rate": 93.33333333333333,
-    "timestamp": "2025-11-24T21:12:00.541438"
+    "passed_tests": 13,
+    "success_rate": 86.66666666666667,
+    "timestamp": "2025-11-24T22:21:50.537575"
   },
   "test_results": [
     {
       "test": "User Registration",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:51.425846"
+      "timestamp": "2025-11-24T22:21:42.097451"
     },
     {
       "test": "User Login (Expected to fail for new user)",
       "success": true,
       "details": "Login failed as expected for new test user",
-      "timestamp": "2025-11-24T21:11:51.503016"
+      "timestamp": "2025-11-24T22:21:42.359883"
     },
     {
       "test": "Get Current User",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:51.584856"
+      "timestamp": "2025-11-24T22:21:42.400508"
     },
     {
       "test": "Create Player",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:51.685168"
+      "timestamp": "2025-11-24T22:21:42.440598"
     },
     {
       "test": "Get My Players",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:51.738128"
+      "timestamp": "2025-11-24T22:21:42.480716"
     },
     {
       "test": "Get My Companies",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:51.784374"
+      "timestamp": "2025-11-24T22:21:42.559126"
     },
     {
       "test": "Create Bus",
       "success": false,
       "details": "Status: None, Error: Request failed",
-      "timestamp": "2025-11-24T21:11:51.827545"
+      "timestamp": "2025-11-24T22:21:42.603435"
     },
     {
       "test": "Get Company Buses",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:51.868699"
+      "timestamp": "2025-11-24T22:21:42.641645"
     },
     {
       "test": "Create Route",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:51.936442"
+      "timestamp": "2025-11-24T22:21:42.684284"
     },
     {
       "test": "Get Company Routes",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:51.985461"
+      "timestamp": "2025-11-24T22:21:42.763121"
     },
     {
-      "test": "Sell Ticket (Commission Calculation)",
-      "success": true,
-      "details": "",
-      "timestamp": "2025-11-24T21:11:52.088986"
+      "test": "Sell Ticket",
+      "success": false,
+      "details": "Missing required fields in response",
+      "timestamp": "2025-11-24T22:21:42.806181"
     },
     {
       "test": "Get Player Tickets",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:52.127659"
+      "timestamp": "2025-11-24T22:21:42.848572"
     },
     {
       "test": "Dashboard Stats",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:52.167785"
+      "timestamp": "2025-11-24T22:21:42.885024"
     },
     {
       "test": "AI Pricing Suggestion",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:11:55.166219"
+      "timestamp": "2025-11-24T22:21:45.716662"
     },
     {
       "test": "AI Business Insight",
       "success": true,
       "details": "",
-      "timestamp": "2025-11-24T21:12:00.540406"
+      "timestamp": "2025-11-24T22:21:50.536664"
     }
   ]
 }
