@@ -1,0 +1,277 @@
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { toast } from 'sonner';
+import { Map, Plus, Loader2, Sparkles } from 'lucide-react';
+import Layout from '@/components/Layout';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+export default function RouteManagement({ user, onLogout }) {
+  const [currentPlayer, setCurrentPlayer] = useState(null);
+  const [company, setCompany] = useState(null);
+  const [routes, setRoutes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [pricingSuggestion, setPricingSuggestion] = useState(null);
+  const [selectedRoute, setSelectedRoute] = useState(null);
+  const [formData, setFormData] = useState({
+    from_city: '',
+    to_city: '',
+    distance: 100,
+    base_price: 100,
+  });
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const savedPlayer = localStorage.getItem('currentPlayer');
+      if (!savedPlayer) {
+        toast.error('Oyuncu seçin');
+        return;
+      }
+
+      const player = JSON.parse(savedPlayer);
+      setCurrentPlayer(player);
+
+      if (player.role !== 'owner') {
+        toast.info('Sadece şirket sahipleri rota ekleyebilir');
+        setLoading(false);
+        return;
+      }
+
+      const companiesResponse = await axios.get(`${API}/companies/my`);
+      const myCompany = companiesResponse.data.find(
+        (c) => c.owner_player_id === player.id
+      );
+
+      if (myCompany) {
+        setCompany(myCompany);
+        const routesResponse = await axios.get(`${API}/routes/company/${myCompany.id}`);
+        setRoutes(routesResponse.data);
+      }
+    } catch (error) {
+      toast.error('Veriler yüklenemedi');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddRoute = async (e) => {
+    e.preventDefault();
+
+    if (!company) {
+      toast.error('Şirket bulunamadı');
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/routes?company_id=${company.id}`, formData);
+      toast.success('Rota eklendi!');
+      setDialogOpen(false);
+      setFormData({ from_city: '', to_city: '', distance: 100, base_price: 100 });
+      loadData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Hata oluştu');
+    }
+  };
+
+  const getAIPricing = async (routeId) => {
+    try {
+      const response = await axios.post(`${API}/ai/pricing-suggestion`, {
+        route_id: routeId,
+        current_demand: 'medium',
+      });
+      setPricingSuggestion(response.data.suggestion);
+      setSelectedRoute(routeId);
+      toast.success('AI fiyat önerisi alındı!');
+    } catch (error) {
+      toast.error('AI önerisi alınamadı');
+    }
+  };
+
+  if (loading) {
+    return (
+      <Layout user={user} onLogout={onLogout}>
+        <div className="flex items-center justify-center min-h-screen">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!company) {
+    return (
+      <Layout user={user} onLogout={onLogout}>
+        <div className="p-8 text-center">
+          <p className="text-muted-foreground">Şirket bulunamadı veya yetkiniz yok.</p>
+        </div>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout user={user} onLogout={onLogout} currentPlayer={currentPlayer}>
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6" data-testid="route-management-page">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-bold text-white" data-testid="page-title">
+              Rota Yönetimi
+            </h1>
+            <p className="text-muted-foreground mt-1">Rotalarınızı yönetin</p>
+          </div>
+
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button data-testid="add-route-btn">
+                <Plus className="w-4 h-4 mr-2" />
+                Rota Ekle
+              </Button>
+            </DialogTrigger>
+            <DialogContent data-testid="add-route-dialog">
+              <DialogHeader>
+                <DialogTitle>Yeni Rota Ekle</DialogTitle>
+                <DialogDescription>
+                  Yeni bir rota tanımlayın
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleAddRoute} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="from_city">Nereden</Label>
+                  <Input
+                    id="from_city"
+                    data-testid="from-city-input"
+                    value={formData.from_city}
+                    onChange={(e) =>
+                      setFormData({ ...formData, from_city: e.target.value })
+                    }
+                    placeholder="İstanbul"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="to_city">Nereye</Label>
+                  <Input
+                    id="to_city"
+                    data-testid="to-city-input"
+                    value={formData.to_city}
+                    onChange={(e) =>
+                      setFormData({ ...formData, to_city: e.target.value })
+                    }
+                    placeholder="Ankara"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="distance">Mesafe (km)</Label>
+                  <Input
+                    id="distance"
+                    data-testid="distance-input"
+                    type="number"
+                    min="1"
+                    value={formData.distance}
+                    onChange={(e) =>
+                      setFormData({ ...formData, distance: parseFloat(e.target.value) })
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="base_price">Taban Fiyat (₺)</Label>
+                  <Input
+                    id="base_price"
+                    data-testid="base-price-input"
+                    type="number"
+                    min="10"
+                    step="10"
+                    value={formData.base_price}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        base_price: parseFloat(e.target.value),
+                      })
+                    }
+                    required
+                  />
+                </div>
+                <Button type="submit" className="w-full" data-testid="confirm-add-route-btn">
+                  Ekle
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {/* Route List */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {routes.length === 0 ? (
+            <Card className="col-span-full" data-testid="no-routes-message">
+              <CardContent className="p-8 text-center">
+                <Map className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                <p className="text-muted-foreground">Henüz rota eklenmemiş</p>
+              </CardContent>
+            </Card>
+          ) : (
+            routes.map((route) => (
+              <Card key={route.id} className="stat-card" data-testid={`route-card-${route.id}`}>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Map className="w-5 h-5 text-primary" />
+                    {route.from_city} - {route.to_city}
+                  </CardTitle>
+                  <CardDescription>{route.distance} km</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Taban Fiyat:</span>
+                      <span data-testid={`route-price-${route.id}`}>
+                        {route.base_price.toLocaleString('tr-TR')} ₺
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Durum:</span>
+                      <span
+                        className={route.is_active ? 'text-green-400' : 'text-red-400'}
+                        data-testid={`route-status-${route.id}`}
+                      >
+                        {route.is_active ? 'Aktif' : 'Pasif'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => getAIPricing(route.id)}
+                    data-testid={`ai-pricing-btn-${route.id}`}
+                  >
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    AI Fiyat Önerisi
+                  </Button>
+
+                  {selectedRoute === route.id && pricingSuggestion && (
+                    <div
+                      className="bg-muted/50 p-3 rounded-lg border border-primary/50 text-sm"
+                      data-testid={`ai-suggestion-${route.id}`}
+                    >
+                      {pricingSuggestion}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </Layout>
+  );
+}
