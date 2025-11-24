@@ -137,8 +137,8 @@ class TicketSell(BaseModel):
     passenger_name: str
     seat_number: int
     price: float
-    commission_percent: float = 10.0  # %10
-    commission_fixed: float = 5.0  # 5 TL sabit
+    passenger_phone: Optional[str] = ""
+    passenger_id_number: Optional[str] = ""
 
 class Ticket(BaseModel):
     model_config = ConfigDict(extra="ignore")
