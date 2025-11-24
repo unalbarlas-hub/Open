@@ -114,13 +114,27 @@ export default function BusFleet({ user, onLogout }) {
             <p className="text-muted-foreground mt-1">Filonuzu yönetin</p>
           </div>
 
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button data-testid="add-bus-btn">
-                <Plus className="w-4 h-4 mr-2" />
-                Otobüs Al
-              </Button>
-            </DialogTrigger>
+          <div className="flex gap-2">
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  data-testid="purchase-bus-btn"
+                  onClick={() => setIsPurchase(true)}
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Yeni Otobüs Al
+                </Button>
+              </DialogTrigger>
+              <DialogTrigger asChild>
+                <Button 
+                  variant="outline"
+                  data-testid="add-existing-bus-btn"
+                  onClick={() => setIsPurchase(false)}
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Mevcut Otobüs Ekle
+                </Button>
+              </DialogTrigger>
             <DialogContent data-testid="add-bus-dialog">
               <DialogHeader>
                 <DialogTitle>Yeni Otobüs Satın Al</DialogTitle>
