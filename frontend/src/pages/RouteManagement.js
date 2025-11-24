@@ -168,7 +168,7 @@ export default function RouteManagement({ user, onLogout }) {
                   Rota Ekle
                 </Button>
               </DialogTrigger>
-            <DialogContent data-testid="add-route-dialog">
+              <DialogContent data-testid="add-route-dialog">
               <DialogHeader>
                 <DialogTitle>Yeni Rota Ekle</DialogTitle>
                 <DialogDescription>
