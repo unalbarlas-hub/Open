@@ -365,7 +365,7 @@ async def get_company(company_id: str, user_id: str = Depends(get_current_user))
 # ==================== BUS ENDPOINTS ====================
 
 @api_router.post("/buses", response_model=Bus)
-async def create_bus(bus_data: BusCreate, company_id: str, user_id: str = Depends(get_current_user)):
+async def create_bus(bus_data: BusCreate, company_id: str, is_purchase: bool = True, user_id: str = Depends(get_current_user)):
     # Verify company ownership
     company = await db.companies.find_one({"id": company_id})
     if not company:
@@ -375,15 +375,16 @@ async def create_bus(bus_data: BusCreate, company_id: str, user_id: str = Depend
     if player['user_id'] != user_id:
         raise HTTPException(status_code=403, detail="Not authorized")
     
-    # Check if company has enough balance
-    if company['balance'] < bus_data.purchase_price:
-        raise HTTPException(status_code=400, detail="Insufficient company balance")
+    # Check if purchasing (not just adding existing bus)
+    if is_purchase:
+        if company['balance'] < bus_data.purchase_price:
+            raise HTTPException(status_code=400, detail="Insufficient company balance")
     
     bus = Bus(
         company_id=company_id,
         plate_number=bus_data.plate_number,
         capacity=bus_data.capacity,
-        purchase_price=bus_data.purchase_price,
+        purchase_price=bus_data.purchase_price if is_purchase else 0,
         current_value=bus_data.purchase_price
     )
     
@@ -392,11 +393,12 @@ async def create_bus(bus_data: BusCreate, company_id: str, user_id: str = Depend
     
     await db.buses.insert_one(bus_dict)
     
-    # Deduct from company balance
-    await db.companies.update_one(
-        {"id": company_id},
-        {"$inc": {"balance": -bus_data.purchase_price}}
-    )
+    # Deduct from company balance only if purchasing
+    if is_purchase:
+        await db.companies.update_one(
+            {"id": company_id},
+            {"$inc": {"balance": -bus_data.purchase_price}}
+        )
     
     return bus
 
