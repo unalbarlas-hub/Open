@@ -664,6 +664,47 @@ async def get_business_insight(data: AIBusinessInsight, user_id: str = Depends(g
     
     return {"insights": response, "company": company}
 
+# ==================== POPULAR ROUTES ENDPOINTS ====================
+
+@api_router.get("/routes/popular/{company_id}")
+async def get_popular_routes(company_id: str, user_id: str = Depends(get_current_user)):
+    """Get popular routes based on sales, revenue, and manual highlighting"""
+    company = await db.companies.find_one({"id": company_id})
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    # Get all routes
+    routes = await db.routes.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    
+    # Get tickets for last 30 days
+    thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
+    
+    route_stats = []
+    for route in routes:
+        # Count tickets and revenue for this route
+        tickets = await db.tickets.find({
+            "route_id": route['id'],
+            "sale_timestamp": {"$gte": thirty_days_ago.isoformat()}
+        }, {"_id": 0}).to_list(1000)
+        
+        total_tickets = len(tickets)
+        total_revenue = sum(t.get('price', 0) for t in tickets)
+        
+        route_stats.append({
+            "route": route,
+            "total_tickets_sold": total_tickets,
+            "total_revenue": total_revenue,
+            "is_popular": total_tickets > 10 or total_revenue > 5000
+        })
+    
+    # Sort by revenue (highest first)
+    route_stats.sort(key=lambda x: x['total_revenue'], reverse=True)
+    
+    return {
+        "popular_routes": route_stats[:5],  # Top 5
+        "all_routes_stats": route_stats
+    }
+
 # ==================== STATS ENDPOINTS ====================
 
 @api_router.get("/stats/dashboard/{player_id}")
