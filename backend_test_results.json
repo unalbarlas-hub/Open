@@ -1,0 +1,100 @@
+{
+  "summary": {
+    "total_tests": 15,
+    "passed_tests": 14,
+    "success_rate": 93.33333333333333,
+    "timestamp": "2025-11-24T21:12:00.541438"
+  },
+  "test_results": [
+    {
+      "test": "User Registration",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:51.425846"
+    },
+    {
+      "test": "User Login (Expected to fail for new user)",
+      "success": true,
+      "details": "Login failed as expected for new test user",
+      "timestamp": "2025-11-24T21:11:51.503016"
+    },
+    {
+      "test": "Get Current User",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:51.584856"
+    },
+    {
+      "test": "Create Player",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:51.685168"
+    },
+    {
+      "test": "Get My Players",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:51.738128"
+    },
+    {
+      "test": "Get My Companies",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:51.784374"
+    },
+    {
+      "test": "Create Bus",
+      "success": false,
+      "details": "Status: None, Error: Request failed",
+      "timestamp": "2025-11-24T21:11:51.827545"
+    },
+    {
+      "test": "Get Company Buses",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:51.868699"
+    },
+    {
+      "test": "Create Route",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:51.936442"
+    },
+    {
+      "test": "Get Company Routes",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:51.985461"
+    },
+    {
+      "test": "Sell Ticket (Commission Calculation)",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:52.088986"
+    },
+    {
+      "test": "Get Player Tickets",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:52.127659"
+    },
+    {
+      "test": "Dashboard Stats",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:52.167785"
+    },
+    {
+      "test": "AI Pricing Suggestion",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:11:55.166219"
+    },
+    {
+      "test": "AI Business Insight",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-11-24T21:12:00.540406"
+    }
+  ]
+}
