@@ -83,7 +83,16 @@ export default function RouteManagement({ user, onLogout }) {
     }
 
     try {
-      await axios.post(`${API}/routes?company_id=${company.id}`, formData);
+      // bus_id boşsa null gönder
+      const routeData = {
+        from_city: formData.from_city,
+        to_city: formData.to_city,
+        distance: formData.distance,
+        base_price: formData.base_price,
+        bus_id: formData.bus_id || null
+      };
+      
+      await axios.post(`${API}/routes?company_id=${company.id}`, routeData);
       toast.success('Rota eklendi!');
       setDialogOpen(false);
       setFormData({ from_city: '', to_city: '', distance: 100, base_price: 100, bus_id: '' });
