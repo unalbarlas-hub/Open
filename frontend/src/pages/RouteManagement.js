@@ -125,6 +125,35 @@ export default function RouteManagement({ user, onLogout }) {
     }
   };
 
+  const handleEditRoute = (route) => {
+    setEditingRoute(route);
+    setEditFormData({
+      from_city: route.from_city,
+      to_city: route.to_city,
+      distance: route.distance,
+      base_price: route.base_price,
+      bus_id: route.bus_id || '',
+      is_active: route.is_active,
+    });
+    setEditDialogOpen(true);
+  };
+
+  const handleUpdateRoute = async (e) => {
+    e.preventDefault();
+    
+    if (!editingRoute) return;
+
+    try {
+      await axios.put(`${API}/routes/${editingRoute.id}`, editFormData);
+      toast.success('Rota güncellendi!');
+      setEditDialogOpen(false);
+      setEditingRoute(null);
+      loadData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Güncelleme başarısız');
+    }
+  };
+
   const getAIPricing = async (routeId) => {
     try {
       const response = await axios.post(`${API}/ai/pricing-suggestion`, {
