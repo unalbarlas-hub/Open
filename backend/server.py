@@ -137,10 +137,12 @@ class Route(BaseModel):
 class TicketSell(BaseModel):
     route_id: str
     passenger_name: str
+    passenger_id_number: str  # TC No - zorunlu
+    passenger_email: str  # Email - zorunlu
+    passenger_phone: str  # Telefon - zorunlu
+    passenger_nationality: Optional[str] = "Türkiye Cumhuriyeti Vatandaşı"
     seat_number: int
     price: float
-    passenger_phone: Optional[str] = ""
-    passenger_id_number: Optional[str] = ""
 
 class Ticket(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -149,8 +151,10 @@ class Ticket(BaseModel):
     seller_player_id: str
     company_id: str
     passenger_name: str
-    passenger_phone: str = ""
-    passenger_id_number: str = ""
+    passenger_id_number: str
+    passenger_email: str
+    passenger_phone: str
+    passenger_nationality: str = "Türkiye Cumhuriyeti Vatandaşı"
     seat_number: int
     price: float
     platform_commission: float  # Abilet %5
