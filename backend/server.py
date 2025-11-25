@@ -455,7 +455,11 @@ async def create_route(route_data: RouteCreate, company_id: str, user_id: str = 
         if not bus or bus['company_id'] != company_id:
             raise HTTPException(status_code=404, detail="Bus not found or doesn't belong to company")
     
+    # Generate unique reference number
+    reference_number = f"RT-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+    
     route = Route(
+        reference_number=reference_number,
         company_id=company_id,
         bus_id=route_data.bus_id,
         from_city=route_data.from_city,
