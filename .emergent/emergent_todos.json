@@ -1,54 +1,22 @@
 [
   {
-    "content": "Phase 1: E-posta entegrasyonu POC - SendGrid/SMTP test script oluştur ve çalıştır",
+    "content": "Phase 1: E-posta POC - Kullanıcı isteğiyle sonraya bırakıldı",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 2: Backend geliştir - Tüm models ve endpoints",
+    "status": "in_progress"
+  },
+  {
+    "content": "Phase 2: Frontend geliştir - Tüm sayfalar ve admin paneli",
     "status": "pending"
   },
   {
-    "content": "Phase 1: MongoDB contact CRUD ve JWT token testlerini doğrula",
+    "content": "Phase 2: Testing - testing_agent ile kapsamlı test",
     "status": "pending"
   },
   {
-    "content": "Phase 2: Backend geliştir - Models (admin_users, contacts, solutions, sectors, references, careers, site_settings)",
-    "status": "pending"
-  },
-  {
-    "content": "Phase 2: Backend geliştir - Auth endpoints (/api/auth/login, /api/auth/me)",
-    "status": "pending"
-  },
-  {
-    "content": "Phase 2: Backend geliştir - Admin CRUD endpoints (solutions, sectors, references, careers, settings)",
-    "status": "pending"
-  },
-  {
-    "content": "Phase 2: Backend geliştir - Contact form endpoint (validation + email sending)",
-    "status": "pending"
-  },
-  {
-    "content": "Phase 2: Frontend geliştir - Logo SVG ve genel layout (Header, Footer, Cookie banner)",
-    "status": "pending"
-  },
-  {
-    "content": "Phase 2: Frontend geliştir - i18n setup (TR/EN) ve dil değiştirici",
-    "status": "pending"
-  },
-  {
-    "content": "Phase 2: Frontend geliştir - Anasayfa (Hero, Stats, Solutions, Sectors, Why Atlas, References, CTA)",
-    "status": "pending"
-  },
-  {
-    "content": "Phase 2: Frontend geliştir - İç sayfalar (Çözümler, Sektörler, Teknolojiler, Hakkımızda, Kariyer, İletişim)",
-    "status": "pending"
-  },
-  {
-    "content": "Phase 2: Frontend geliştir - Admin paneli (Login, Dashboard, CRUD interfaces)",
-    "status": "pending"
-  },
-  {
-    "content": "Phase 2: Testing - Tüm sayfaları ve özellikleri testing_agent ile test et",
-    "status": "pending"
-  },
-  {
-    "content": "Phase 2: Bug fixes - Testing agent'ın bulduğu tüm sorunları düzelt",
+    "content": "Phase 2: Bug fixes - Tüm sorunları düzelt",
     "status": "pending"
   }
 ]
