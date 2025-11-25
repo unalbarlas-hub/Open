@@ -135,7 +135,7 @@ const resources = {
         culture: 'Öğrenme, gelişim, esnek çalışma.',
         openPositions: 'Açık Pozisyonlar',
         apply: 'Başvur',
-        nop ositions: 'Şu anda açık pozisyon bulunmamaktadır.',
+        noPositions: 'Şu anda açık pozisyon bulunmamaktadır.',
         sendCV: 'CV\'nizi bizimle paylaşın'
       },
       // About Page
