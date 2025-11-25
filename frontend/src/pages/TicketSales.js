@@ -87,8 +87,14 @@ export default function TicketSales({ user, onLogout }) {
     }
 
     try {
-      await axios.post(`${API}/tickets/sell?player_id=${currentPlayer.id}`, formData);
+      const response = await axios.post(`${API}/tickets/sell?player_id=${currentPlayer.id}`, formData);
       toast.success('Bilet satıldı! 🎉');
+      
+      // Show boarding pass
+      setLastTicket(response.data);
+      setSelectedRoute(routes.find(r => r.id === formData.route_id));
+      setShowBoardingPass(true);
+      
       setFormData({
         route_id: '',
         passenger_name: '',
