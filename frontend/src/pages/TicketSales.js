@@ -266,41 +266,32 @@ export default function TicketSales({ user, onLogout }) {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                {/* Koltuk Seçimi */}
+                {formData.route_id && (
                   <div className="space-y-2">
-                    <Label htmlFor="seat_number">Koltuk No</Label>
-                    <Input
-                      id="seat_number"
-                      data-testid="seat-number-input"
-                      type="number"
-                      min="1"
-                      max="60"
-                      value={formData.seat_number}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          seat_number: parseInt(e.target.value),
-                        })
-                      }
-                      required
+                    <Label>Koltuk Seçimi {formData.seat_number ? `(Seçili: ${formData.seat_number})` : '(Zorunlu)'}</Label>
+                    <SeatSelector
+                      occupiedSeats={occupiedSeats}
+                      selectedSeat={formData.seat_number}
+                      onSeatSelect={handleSeatSelect}
                     />
                   </div>
+                )}
 
-                  <div className="space-y-2">
-                    <Label htmlFor="price">Fiyat (₺)</Label>
-                    <Input
-                      id="price"
-                      data-testid="price-input"
-                      type="number"
-                      min="10"
-                      step="10"
-                      value={formData.price}
-                      onChange={(e) =>
-                        setFormData({ ...formData, price: parseFloat(e.target.value) })
-                      }
-                      required
-                    />
-                  </div>
+                <div className="space-y-2">
+                  <Label htmlFor="price">Fiyat (₺)</Label>
+                  <Input
+                    id="price"
+                    data-testid="price-input"
+                    type="number"
+                    min="10"
+                    step="10"
+                    value={formData.price}
+                    onChange={(e) =>
+                      setFormData({ ...formData, price: parseFloat(e.target.value) })
+                    }
+                    required
+                  />
                 </div>
 
                 {/* Abilet Şeffaf Komisyon Preview */}
