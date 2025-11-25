@@ -601,6 +601,13 @@ async def get_player_tickets(player_id: str, user_id: str = Depends(get_current_
             t['sale_timestamp'] = datetime.fromisoformat(t['sale_timestamp'])
     return tickets
 
+@api_router.get("/tickets/occupied-seats/{route_id}")
+async def get_occupied_seats(route_id: str):
+    """Get occupied seat numbers for a specific route"""
+    tickets = await db.tickets.find({"route_id": route_id, "status": "sold"}, {"_id": 0, "seat_number": 1}).to_list(1000)
+    occupied_seats = [t['seat_number'] for t in tickets]
+    return {"route_id": route_id, "occupied_seats": occupied_seats}
+
 # ==================== AI ENDPOINTS (CLAUDE) ====================
 
 @api_router.post("/ai/pricing-suggestion")
