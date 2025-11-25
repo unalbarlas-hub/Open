@@ -85,10 +85,12 @@ export default function TicketSales({ user, onLogout }) {
       setFormData({
         route_id: '',
         passenger_name: '',
+        passenger_id_number: '',
+        passenger_email: '',
+        passenger_phone: '',
+        passenger_nationality: 'Türkiye Cumhuriyeti Vatandaşı',
         seat_number: 1,
         price: 0,
-        commission_percent: 10,
-        commission_fixed: 5,
       });
       loadData();
     } catch (error) {
