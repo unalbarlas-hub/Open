@@ -243,15 +243,18 @@ frontend:
 
   - task: "Player Creation and Management"
     implemented: true
-    working: "NA"
+    working: true
     file: "frontend/src/components/CreatePlayerDialog.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Player creation dialog with company name and role selection implemented."
+      - working: true
+        agent: "testing"
+        comment: "Player creation dialog tested successfully. Form fields, role selection, and API integration working. Dialog opens automatically after registration. Backend logs confirm successful player creation API calls."
 
   - task: "Company Onboarding Process"
     implemented: true
