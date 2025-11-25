@@ -404,6 +404,110 @@ export default function RouteManagement({ user, onLogout }) {
             )}
           </DialogContent>
         </Dialog>
+
+        {/* Edit Route Dialog */}
+        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+          <DialogContent data-testid="edit-route-dialog">
+            <DialogHeader>
+              <DialogTitle>Rotayı Düzenle</DialogTitle>
+              <DialogDescription>
+                Rota bilgilerini güncelleyin
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleUpdateRoute} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit_from_city">Nereden</Label>
+                <Input
+                  id="edit_from_city"
+                  data-testid="edit-from-city-input"
+                  value={editFormData.from_city}
+                  onChange={(e) =>
+                    setEditFormData({ ...editFormData, from_city: e.target.value })
+                  }
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit_to_city">Nereye</Label>
+                <Input
+                  id="edit_to_city"
+                  data-testid="edit-to-city-input"
+                  value={editFormData.to_city}
+                  onChange={(e) =>
+                    setEditFormData({ ...editFormData, to_city: e.target.value })
+                  }
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit_distance">Mesafe (km)</Label>
+                <Input
+                  id="edit_distance"
+                  data-testid="edit-distance-input"
+                  type="number"
+                  min="1"
+                  value={editFormData.distance}
+                  onChange={(e) =>
+                    setEditFormData({ ...editFormData, distance: parseFloat(e.target.value) })
+                  }
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit_base_price">Taban Fiyat (₺)</Label>
+                <Input
+                  id="edit_base_price"
+                  data-testid="edit-base-price-input"
+                  type="number"
+                  min="10"
+                  step="10"
+                  value={editFormData.base_price}
+                  onChange={(e) =>
+                    setEditFormData({
+                      ...editFormData,
+                      base_price: parseFloat(e.target.value),
+                    })
+                  }
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit_bus_id">Otobüs</Label>
+                <Select
+                  value={editFormData.bus_id || 'none'}
+                  onValueChange={(value) => setEditFormData({ ...editFormData, bus_id: value === 'none' ? null : value })}
+                  data-testid="edit-bus-select"
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Otobüs seçin" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Atanmamış</SelectItem>
+                    {buses.map((bus) => (
+                      <SelectItem key={bus.id} value={bus.id}>
+                        {bus.plate_number} ({bus.capacity} koltuk)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="edit_is_active"
+                  checked={editFormData.is_active}
+                  onChange={(e) => setEditFormData({ ...editFormData, is_active: e.target.checked })}
+                  className="rounded"
+                  data-testid="edit-is-active-checkbox"
+                />
+                <Label htmlFor="edit_is_active">Rota Aktif</Label>
+              </div>
+              <Button type="submit" className="w-full" data-testid="update-route-btn">
+                Güncelle
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
     </Layout>
   );
