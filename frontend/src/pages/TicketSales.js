@@ -329,12 +329,13 @@ export default function TicketSales({ user, onLogout }) {
                     !formData.passenger_name || 
                     !formData.passenger_id_number ||
                     !formData.passenger_email ||
-                    !formData.passenger_phone
+                    !formData.passenger_phone ||
+                    !formData.seat_number
                   }
                   data-testid="sell-ticket-btn"
                 >
                   <CheckCircle className="w-4 h-4 mr-2" />
-                  Bilet Sat
+                  Bilet Sat {formData.seat_number && `(Koltuk ${formData.seat_number})`}
                 </Button>
               </form>
             </CardContent>
