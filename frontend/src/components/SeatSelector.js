@@ -144,27 +144,51 @@ export default function SeatSelector({ occupiedSeats = [], onSeatSelect, selecte
       </div>
 
       {/* Alt Kat */}
-      <Card>
+      <Card className="bg-gradient-to-b from-card to-muted/30">
         <CardHeader>
-          <CardTitle className="text-lg">Alt Kat (1-39)</CardTitle>
-          <CardDescription>Koltuk seçmek için tıklayın</CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                Alt Kat (1-39)
+              </CardTitle>
+              <CardDescription>Pencere kenarı koltukları mavi çizgi ile belirtilmiştir</CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
-          {chunkSeats(lowerDeckSeats).map((row, idx) => (
-            <div key={`lower-${idx}`}>{renderSeatRow(row)}</div>
+        <CardContent className="bg-muted/20 rounded-lg p-4">
+          {/* Şoför bölgesi */}
+          <div className="flex justify-end mb-4 pr-8">
+            <div className="bg-muted/50 border-2 border-dashed border-primary/30 rounded-lg p-2 text-xs text-muted-foreground">
+              Şoför
+            </div>
+          </div>
+          
+          {lowerDeckRows.map((row, idx) => (
+            <div key={`lower-${idx}`}>{renderBusRow(row)}</div>
           ))}
         </CardContent>
       </Card>
 
       {/* Üst Kat */}
-      <Card>
+      <Card className="bg-gradient-to-b from-card to-muted/30">
         <CardHeader>
-          <CardTitle className="text-lg">Üst Kat (40-78)</CardTitle>
-          <CardDescription>Koltuk seçmek için tıklayın</CardDescription>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+            Üst Kat (40-78)
+          </CardTitle>
+          <CardDescription>Merdiven girişinden sonraki koltuklar</CardDescription>
         </CardHeader>
-        <CardContent>
-          {chunkSeats(upperDeckSeats).map((row, idx) => (
-            <div key={`upper-${idx}`}>{renderSeatRow(row)}</div>
+        <CardContent className="bg-muted/20 rounded-lg p-4">
+          {/* Merdiven girişi */}
+          <div className="flex justify-center mb-4">
+            <div className="bg-muted/50 border-2 border-dashed border-primary/30 rounded-lg p-2 text-xs text-muted-foreground">
+              ↑ Merdiven
+            </div>
+          </div>
+          
+          {upperDeckRows.map((row, idx) => (
+            <div key={`upper-${idx}`}>{renderBusRow(row)}</div>
           ))}
         </CardContent>
       </Card>
