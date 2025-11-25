@@ -9,6 +9,8 @@ import { toast } from 'sonner';
 import { Ticket, Loader2, CheckCircle } from 'lucide-react';
 import Layout from '@/components/Layout';
 import SeatSelector from '@/components/SeatSelector';
+import BoardingPass from '@/components/BoardingPass';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
