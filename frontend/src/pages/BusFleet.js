@@ -172,13 +172,14 @@ export default function BusFleet({ user, onLogout }) {
                     data-testid="capacity-input"
                     type="number"
                     min="20"
-                    max="60"
+                    max="78"
                     value={formData.capacity}
                     onChange={(e) =>
                       setFormData({ ...formData, capacity: parseInt(e.target.value) })
                     }
                     required
                   />
+                  <p className="text-xs text-muted-foreground">Çift katlı otobüsler için max 78 koltuk</p>
                 </div>
                 {isPurchase && (
                   <div className="space-y-2">
