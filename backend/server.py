@@ -158,7 +158,9 @@ class TicketSell(BaseModel):
 class Ticket(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    ticket_number: str = ""  # TKT-YYYYMMDD-XXXX formatında
     route_id: str
+    route_reference_number: str = ""  # Rotanın referans numarası
     seller_player_id: str
     company_id: str
     passenger_name: str
