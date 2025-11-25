@@ -395,6 +395,18 @@ export default function TicketSales({ user, onLogout }) {
             </CardContent>
           </Card>
         </div>
+
+        {/* Boarding Pass Dialog */}
+        <Dialog open={showBoardingPass} onOpenChange={setShowBoardingPass}>
+          <DialogContent className="max-w-2xl" data-testid="boarding-pass-dialog">
+            <DialogHeader>
+              <DialogTitle>Biniş Kartı Hazır!</DialogTitle>
+            </DialogHeader>
+            {lastTicket && selectedRoute && (
+              <BoardingPass ticket={lastTicket} route={selectedRoute} />
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </Layout>
   );
