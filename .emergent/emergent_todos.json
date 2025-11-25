@@ -1,14 +1,22 @@
 [
   {
-    "content": "Phase 1: E-posta POC - Kullanıcı isteğiyle sonraya bırakıldı",
+    "content": "Phase 2: Backend geliştir - Tüm models ve endpoints",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Backend geliştir - Tüm models ve endpoints",
+    "content": "Phase 2: Frontend geliştir - Layout ve ana sayfalar (Home, Solutions, Sectors, Contact, Tech, About, Career)",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 2: Frontend geliştir - Admin paneli",
     "status": "in_progress"
   },
   {
-    "content": "Phase 2: Frontend geliştir - Tüm sayfalar ve admin paneli",
+    "content": "Phase 2: Frontend geliştir - App.js ve routing yapılandırması",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Frontend geliştir - CSS güncellemeleri",
     "status": "pending"
   },
   {
