@@ -516,6 +516,36 @@ async def get_bus_routes(bus_id: str, user_id: str = Depends(get_current_user)):
             r['created_at'] = datetime.fromisoformat(r['created_at'])
     return routes
 
+@api_router.put("/routes/{route_id}")
+async def update_route(route_id: str, route_data: RouteUpdate, user_id: str = Depends(get_current_user)):
+    # Get existing route
+    route = await db.routes.find_one({"id": route_id})
+    if not route:
+        raise HTTPException(status_code=404, detail="Route not found")
+    
+    # Verify authorization
+    company = await db.companies.find_one({"id": route['company_id']})
+    player = await db.players.find_one({"id": company['owner_player_id']})
+    if player['user_id'] != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Update only provided fields
+    update_data = {k: v for k, v in route_data.model_dump().items() if v is not None}
+    
+    if update_data:
+        update_data['updated_at'] = datetime.now(timezone.utc).isoformat()
+        update_data['version'] = route.get('version', 1) + 1
+        
+        await db.routes.update_one({"id": route_id}, {"$set": update_data})
+    
+    updated_route = await db.routes.find_one({"id": route_id}, {"_id": 0})
+    if isinstance(updated_route.get('created_at'), str):
+        updated_route['created_at'] = datetime.fromisoformat(updated_route['created_at'])
+    if updated_route.get('updated_at') and isinstance(updated_route['updated_at'], str):
+        updated_route['updated_at'] = datetime.fromisoformat(updated_route['updated_at'])
+    
+    return updated_route
+
 # ==================== TICKET ENDPOINTS ====================
 
 @api_router.post("/tickets/sell", response_model=Ticket)
