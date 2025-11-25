@@ -318,8 +318,13 @@ metadata:
 
 test_plan:
   current_focus:
+    - "User Registration and Authentication"
+    - "Player Creation and Management"
+    - "Company Onboarding Process"
+    - "Bus Fleet Management"
+    - "Route Management System"
     - "Ticket Sales and QR Code System"
-    - "QR Code Verification System"
+    - "Boarding Pass and QR Code Display"
   stuck_tasks: []
   test_all: true
   test_priority: "high_first"
