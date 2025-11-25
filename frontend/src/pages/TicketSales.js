@@ -18,6 +18,7 @@ export default function TicketSales({ user, onLogout }) {
   const [company, setCompany] = useState(null);
   const [routes, setRoutes] = useState([]);
   const [tickets, setTickets] = useState([]);
+  const [occupiedSeats, setOccupiedSeats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     route_id: '',
@@ -26,7 +27,7 @@ export default function TicketSales({ user, onLogout }) {
     passenger_email: '',
     passenger_phone: '',
     passenger_nationality: 'Türkiye Cumhuriyeti Vatandaşı',
-    seat_number: 1,
+    seat_number: null,
     price: 0,
   });
 
