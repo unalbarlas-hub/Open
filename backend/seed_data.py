@@ -244,9 +244,7 @@ async def seed_database():
     # Seed Sectors
     sectors = [
         {
-            "slug": "tasimacil
-
-",
+            "slug": "tasimacilik",
             "title_tr": "Karayolu Yolcu Taşımacılığı",
             "title_en": "Road Passenger Transportation",
             "description_tr": "Otobüs firmaları ve taşımacılar için eksiksiz dijital çözümler",
