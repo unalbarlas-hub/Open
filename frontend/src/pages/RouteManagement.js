@@ -351,15 +351,25 @@ export default function RouteManagement({ user, onLogout }) {
                     </div>
                   </div>
 
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => getAIPricing(route.id)}
-                    data-testid={`ai-pricing-btn-${route.id}`}
-                  >
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    AI Fiyat Önerisi
-                  </Button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleEditRoute(route)}
+                      data-testid={`edit-route-btn-${route.id}`}
+                    >
+                      Düzenle
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => getAIPricing(route.id)}
+                      data-testid={`ai-pricing-btn-${route.id}`}
+                    >
+                      <Sparkles className="w-4 h-4 mr-2" />
+                      AI Öneri
+                    </Button>
+                  </div>
 
                   {selectedRoute === route.id && pricingSuggestion && (
                     <div
