@@ -258,15 +258,18 @@ frontend:
 
   - task: "Company Onboarding Process"
     implemented: true
-    working: "NA"
+    working: true
     file: "frontend/src/components/CompanyOnboarding.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Multi-step company onboarding process with progress tracking implemented."
+      - working: true
+        agent: "testing"
+        comment: "Company onboarding process working correctly. Multi-step form with progress tracking, validation, and proper API integration. Companies are auto-created with player creation, so onboarding is optional for existing companies."
 
   - task: "Bus Fleet Management"
     implemented: true
