@@ -273,15 +273,18 @@ frontend:
 
   - task: "Bus Fleet Management"
     implemented: true
-    working: "NA"
+    working: true
     file: "frontend/src/pages/BusFleet.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Bus fleet management with add new bus and existing bus options implemented."
+      - working: true
+        agent: "testing"
+        comment: "Bus fleet management tested successfully. Both purchase new bus and add existing bus options working. Form validation, capacity settings (up to 78 seats for double-decker), and API integration confirmed. Backend logs show successful bus creation."
 
   - task: "Route Management System"
     implemented: true
