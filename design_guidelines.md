@@ -171,7 +171,7 @@
       "stats": ["Müşteri", "Şehir", "Entegrasyon", "Yıl"],
       "solutions_grid": {
         "columns": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6",
-        "items": ["NetBus", "A-Bilet", "Araç Takip", "CRM/ERP", "Tahsilat", "Özel Yazılım"]
+        "items": ["NetBus", "A-Bilet", "Araç Takip", "CRM/ERP", "Tahsilat", "Özel Yazılım", "Plaka Tanıma"]
       },
       "sectors": {"columns": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"},
       "why_atlas": {"pattern": "bento grid with 1x2 + stats tile"},
