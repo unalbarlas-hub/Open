@@ -317,7 +317,13 @@ export default function TicketSales({ user, onLogout }) {
                 <Button
                   type="submit"
                   className="w-full"
-                  disabled={!formData.route_id || !formData.passenger_name}
+                  disabled={
+                    !formData.route_id || 
+                    !formData.passenger_name || 
+                    !formData.passenger_id_number ||
+                    !formData.passenger_email ||
+                    !formData.passenger_phone
+                  }
                   data-testid="sell-ticket-btn"
                 >
                   <CheckCircle className="w-4 h-4 mr-2" />
