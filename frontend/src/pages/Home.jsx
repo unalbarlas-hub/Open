@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import axios from '../api/axios';
-import { Bus, Smartphone, Navigation, Building, CreditCard, Code, ArrowRight, Users, MapPin, Calendar, TrendingUp } from 'lucide-react';
+import { Bus, Smartphone, Navigation, Building, CreditCard, Code, Car, ArrowRight, Users, MapPin, Calendar, TrendingUp } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 
