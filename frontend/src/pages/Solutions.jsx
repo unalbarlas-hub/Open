@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import axios from '../api/axios';
-import { Bus, Smartphone, Navigation, Building, CreditCard, Code } from 'lucide-react';
+import { Bus, Smartphone, Navigation, Building, CreditCard, Code, Car } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 
