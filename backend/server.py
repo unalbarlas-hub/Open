@@ -101,7 +101,7 @@ class Company(BaseModel):
 
 class BusCreate(BaseModel):
     plate_number: str
-    capacity: int
+    capacity: int  # Çift katlı otobüsler için max 78
     purchase_price: float
 
 class Bus(BaseModel):
