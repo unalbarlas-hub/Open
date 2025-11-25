@@ -287,63 +287,29 @@ export default function TicketSales({ user, onLogout }) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="commission_percent">Komisyon (%)</Label>
-                    <Input
-                      id="commission_percent"
-                      data-testid="commission-percent-input"
-                      type="number"
-                      min="0"
-                      max="50"
-                      step="0.5"
-                      value={formData.commission_percent}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          commission_percent: parseFloat(e.target.value),
-                        })
-                      }
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="commission_fixed">Sabit Kesinti (₺)</Label>
-                    <Input
-                      id="commission_fixed"
-                      data-testid="commission-fixed-input"
-                      type="number"
-                      min="0"
-                      step="0.5"
-                      value={formData.commission_fixed}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          commission_fixed: parseFloat(e.target.value),
-                        })
-                      }
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Calculation Preview */}
-                <div className="bg-muted/50 p-4 rounded-lg space-y-2 text-sm">
+                {/* Abilet Şeffaf Komisyon Preview */}
+                <div className="bg-muted/50 p-4 rounded-lg space-y-2 text-sm border border-primary/30">
+                  <h4 className="font-semibold text-white mb-2">Abilet Şeffaf Komisyon Sistemi</h4>
                   <div className="flex justify-between">
                     <span>Bilet Fiyatı:</span>
-                    <span className="font-semibold" data-testid="preview-price">
+                    <span className="font-semibold text-white" data-testid="preview-price">
                       {formData.price.toLocaleString('tr-TR')} ₺
                     </span>
                   </div>
-                  <div className="flex justify-between text-red-400">
-                    <span>Toplam Kesinti:</span>
-                    <span data-testid="preview-deductions">
-                      -{((formData.price * formData.commission_percent) / 100 + formData.commission_fixed).toFixed(2)} ₺
+                  <div className="flex justify-between text-orange-400">
+                    <span>Platform Komisyonu (%5):</span>
+                    <span data-testid="preview-platform-commission">
+                      -{(formData.price * 0.05).toFixed(2)} ₺
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-blue-400">
+                    <span>Biletçi Komisyonu (%10):</span>
+                    <span data-testid="preview-agent-commission">
+                      +{(formData.price * 0.10).toFixed(2)} ₺
                     </span>
                   </div>
                   <div className="flex justify-between text-green-400 font-bold pt-2 border-t border-border">
-                    <span>Net Gelir:</span>
+                    <span>Şirket Net Geliri (%85):</span>
                     <span data-testid="preview-net">{calculateNet().toFixed(2)} ₺</span>
                   </div>
                 </div>
