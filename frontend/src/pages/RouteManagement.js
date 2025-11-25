@@ -20,16 +20,26 @@ export default function RouteManagement({ user, onLogout }) {
   const [buses, setBuses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [aiSuggestionsOpen, setAiSuggestionsOpen] = useState(false);
   const [routeSuggestions, setRouteSuggestions] = useState(null);
   const [pricingSuggestion, setPricingSuggestion] = useState(null);
   const [selectedRoute, setSelectedRoute] = useState(null);
+  const [editingRoute, setEditingRoute] = useState(null);
   const [formData, setFormData] = useState({
     from_city: '',
     to_city: '',
     distance: 100,
     base_price: 100,
     bus_id: '',
+  });
+  const [editFormData, setEditFormData] = useState({
+    from_city: '',
+    to_city: '',
+    distance: 0,
+    base_price: 0,
+    bus_id: '',
+    is_active: true,
   });
 
   useEffect(() => {
