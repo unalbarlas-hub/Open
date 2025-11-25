@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Button } from '../components/ui/button';
 
 const iconMap = {
-  Bus, Smartphone, Navigation, Building, CreditCard, Code
+  Bus, Smartphone, Navigation, Building, CreditCard, Code, Car
 };
 
 const Home = () => {
