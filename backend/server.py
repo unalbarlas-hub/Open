@@ -122,9 +122,18 @@ class RouteCreate(BaseModel):
     base_price: float
     bus_id: Optional[str] = None
 
+class RouteUpdate(BaseModel):
+    from_city: Optional[str] = None
+    to_city: Optional[str] = None
+    distance: Optional[float] = None
+    base_price: Optional[float] = None
+    bus_id: Optional[str] = None
+    is_active: Optional[bool] = None
+
 class Route(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    reference_number: str = ""  # RT-YYYYMMDD-XXXX formatında
     company_id: str
     bus_id: Optional[str] = None
     from_city: str
@@ -132,7 +141,9 @@ class Route(BaseModel):
     distance: float
     base_price: float
     is_active: bool = True
+    version: int = 1  # Rota değişikliği takibi için
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: Optional[datetime] = None
 
 class TicketSell(BaseModel):
     route_id: str
