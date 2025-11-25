@@ -576,12 +576,15 @@ async def sell_ticket(ticket_data: TicketSell, player_id: str, user_id: str = De
     total_deductions = platform_commission + agent_commission
     company_net_revenue = ticket_data.price - total_deductions  # Şirket net %85
     
-    # Generate invoice number
+    # Generate ticket and invoice numbers
+    ticket_number = f"TKT-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
     invoice_number = f"ABL-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
     
     # Create ticket
     ticket = Ticket(
+        ticket_number=ticket_number,
         route_id=ticket_data.route_id,
+        route_reference_number=route.get('reference_number', ''),
         company_id=route['company_id'],
         seller_player_id=player_id,
         passenger_name=ticket_data.passenger_name,
