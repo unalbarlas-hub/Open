@@ -332,3 +332,5 @@ test_plan:
 agent_communication:
   - agent: "testing"
     message: "Comprehensive QR ticket sales flow testing completed successfully. All backend endpoints tested and working correctly. The specific test scenario requested (user registration -> player creation -> company setup -> bus addition -> route creation -> ticket sale -> QR verification) executed flawlessly. Ticket number TKT-20251125-27B9879D generated and verified successfully. All passenger data fields validated. Commission calculations accurate. No critical issues found."
+  - agent: "testing"
+    message: "Starting comprehensive frontend testing of the complete Abilet ticket sales flow including QR code generation and boarding pass display. Testing scenario: user registration -> player creation -> company onboarding -> bus addition -> route creation -> ticket sales -> QR code display in boarding pass dialog."
