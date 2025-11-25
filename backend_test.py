@@ -694,6 +694,10 @@ class BusCompanyAPITester:
         self.test_ai_pricing_suggestion()
         self.test_ai_business_insight()
         
+        # QR Ticket Sales Flow Test
+        print("\n🎫 QR Ticket Sales Flow Test:")
+        self.test_qr_ticket_sales_flow()
+        
         # Summary
         print("\n" + "=" * 50)
         print(f"📊 Test Results: {self.tests_passed}/{self.tests_run} passed")
