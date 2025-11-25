@@ -658,6 +658,23 @@ async def get_occupied_seats(route_id: str):
     occupied_seats = [t['seat_number'] for t in tickets]
     return {"route_id": route_id, "occupied_seats": occupied_seats}
 
+@api_router.get("/tickets/verify/{ticket_number}")
+async def verify_ticket(ticket_number: str):
+    """Verify ticket by ticket number (for QR code scanning)"""
+    ticket = await db.tickets.find_one({"ticket_number": ticket_number}, {"_id": 0})
+    if not ticket:
+        return {"valid": False, "message": "Bilet bulunamadı"}
+    
+    # Get route info
+    route = await db.routes.find_one({"id": ticket['route_id']}, {"_id": 0})
+    
+    return {
+        "valid": True,
+        "ticket": ticket,
+        "route": route,
+        "message": "Bilet geçerli"
+    }
+
 # ==================== AI ENDPOINTS (CLAUDE) ====================
 
 @api_router.post("/ai/pricing-suggestion")
