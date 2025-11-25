@@ -25,7 +25,7 @@ const Home = () => {
           axios.get('/api/sectors'),
           axios.get('/api/references')
         ]);
-        setSolutions(solutionsRes.data.slice(0, 6));
+        setSolutions(solutionsRes.data.slice(0, 9));
         setSectors(sectorsRes.data.slice(0, 6));
         setReferences(referencesRes.data);
       } catch (error) {
