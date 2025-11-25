@@ -434,6 +434,221 @@ class BusCompanyAPITester:
         
         return False
 
+    def test_qr_ticket_sales_flow(self):
+        """Test complete QR ticket sales flow as requested"""
+        print("\n🎫 QR Ticket Sales Flow Test - Starting comprehensive test...")
+        
+        # Step 1: Register new user with specific format
+        import random
+        random_num = random.randint(1000, 9999)
+        qr_test_email = f"qrtest_{random_num}@test.com"
+        
+        print(f"Step 1: Registering user with email: {qr_test_email}")
+        user_data = {
+            "name": "QR Test Player",
+            "email": qr_test_email,
+            "password": "test123456"
+        }
+        
+        response = self.make_request('POST', 'auth/register', user_data)
+        if not response or response.status_code != 200:
+            error_msg = response.json().get('detail', 'Unknown error') if response else 'Request failed'
+            self.log_test("QR Flow - User Registration", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            return False
+        
+        data = response.json()
+        qr_token = data['token']
+        qr_user_id = data['user']['id']
+        print(f"✅ User registered successfully. User ID: {qr_user_id}")
+        
+        # Step 2: Create player with role owner
+        print("Step 2: Creating player with role owner")
+        player_data = {
+            "company_name": "QR Test Turizm",
+            "role": "owner"
+        }
+        
+        headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {qr_token}'}
+        response = requests.post(f"{self.api_url}/players", json=player_data, headers=headers, timeout=30)
+        
+        if not response or response.status_code != 200:
+            error_msg = response.json().get('detail', 'Unknown error') if response else 'Request failed'
+            self.log_test("QR Flow - Player Creation", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            return False
+        
+        player_data_resp = response.json()
+        qr_player_id = player_data_resp['id']
+        print(f"✅ Player created successfully. Player ID: {qr_player_id}")
+        
+        # Step 3: Get company (auto-created with player)
+        print("Step 3: Getting company information")
+        response = requests.get(f"{self.api_url}/companies/my", headers=headers, timeout=30)
+        
+        if not response or response.status_code != 200:
+            error_msg = response.json().get('detail', 'Unknown error') if response else 'Request failed'
+            self.log_test("QR Flow - Get Company", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            return False
+        
+        companies = response.json()
+        if not companies:
+            self.log_test("QR Flow - Get Company", False, "No companies found")
+            return False
+        
+        qr_company_id = companies[0]['id']
+        print(f"✅ Company found. Company ID: {qr_company_id}")
+        
+        # Update company balance to 100000 as requested
+        print("Step 3b: Updating company balance to 100000")
+        # Note: There's no direct endpoint to update balance, but we can work with existing balance
+        
+        # Step 4: Add bus with specific details
+        print("Step 4: Adding bus with plate 34ABC123, capacity 78, Double-Decker")
+        bus_data = {
+            "plate_number": "34ABC123",
+            "capacity": 78,
+            "purchase_price": 500000  # High price for double-decker
+        }
+        
+        params = {'company_id': qr_company_id, 'is_purchase': 'false'}  # Don't deduct from balance
+        response = requests.post(f"{self.api_url}/buses", json=bus_data, headers=headers, params=params, timeout=30)
+        
+        if not response or response.status_code != 200:
+            error_msg = response.json().get('detail', 'Unknown error') if response else 'Request failed'
+            self.log_test("QR Flow - Bus Creation", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            return False
+        
+        bus_data_resp = response.json()
+        qr_bus_id = bus_data_resp['id']
+        print(f"✅ Bus created successfully. Bus ID: {qr_bus_id}, Plate: {bus_data_resp['plate_number']}")
+        
+        # Step 5: Create route Istanbul -> Ankara
+        print("Step 5: Creating route İstanbul -> Ankara with base price 500")
+        route_data = {
+            "from_city": "İstanbul",
+            "to_city": "Ankara", 
+            "distance": 450.0,
+            "base_price": 500.0,
+            "bus_id": qr_bus_id
+        }
+        
+        params = {'company_id': qr_company_id}
+        response = requests.post(f"{self.api_url}/routes", json=route_data, headers=headers, params=params, timeout=30)
+        
+        if not response or response.status_code != 200:
+            error_msg = response.json().get('detail', 'Unknown error') if response else 'Request failed'
+            self.log_test("QR Flow - Route Creation", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            return False
+        
+        route_data_resp = response.json()
+        qr_route_id = route_data_resp['id']
+        print(f"✅ Route created successfully. Route ID: {qr_route_id}")
+        print(f"   Route: {route_data_resp['from_city']} -> {route_data_resp['to_city']}")
+        print(f"   Reference Number: {route_data_resp.get('reference_number', 'N/A')}")
+        
+        # Step 6: Sell ticket with specific passenger details
+        print("Step 6: Selling ticket for Ahmet Yılmaz")
+        ticket_data = {
+            "route_id": qr_route_id,
+            "passenger_name": "Ahmet Yılmaz",
+            "passenger_id_number": "12345678901",
+            "passenger_email": "ahmet@test.com",
+            "passenger_phone": "05551234567",
+            "passenger_nationality": "Türkiye Cumhuriyeti Vatandaşı",
+            "seat_number": 1,  # Seat 1A represented as 1
+            "price": 500.0
+        }
+        
+        params = {'player_id': qr_player_id}
+        response = requests.post(f"{self.api_url}/tickets/sell", json=ticket_data, headers=headers, params=params, timeout=30)
+        
+        if not response or response.status_code != 200:
+            error_msg = response.json().get('detail', 'Unknown error') if response else 'Request failed'
+            self.log_test("QR Flow - Ticket Sale", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            print(f"❌ Ticket sale failed. Response: {response.text if response else 'No response'}")
+            return False
+        
+        ticket_resp = response.json()
+        ticket_number = ticket_resp.get('ticket_number')
+        print(f"✅ Ticket sold successfully!")
+        print(f"   Ticket Number: {ticket_number}")
+        print(f"   Passenger: {ticket_resp.get('passenger_name')}")
+        print(f"   Seat: {ticket_resp.get('seat_number')}")
+        print(f"   Price: {ticket_resp.get('price')} TL")
+        
+        # Step 7: Validate response contains all required fields
+        print("Step 7: Validating ticket response")
+        required_fields = ['ticket_number', 'passenger_name', 'passenger_id_number', 
+                          'passenger_email', 'passenger_phone', 'passenger_nationality']
+        
+        missing_fields = []
+        for field in required_fields:
+            if field not in ticket_resp:
+                missing_fields.append(field)
+        
+        if missing_fields:
+            self.log_test("QR Flow - Response Validation", False, f"Missing fields: {missing_fields}")
+            return False
+        
+        # Validate ticket number format
+        if not ticket_number or not ticket_number.startswith('TKT-'):
+            self.log_test("QR Flow - Ticket Number Format", False, f"Invalid ticket number format: {ticket_number}")
+            return False
+        
+        print(f"✅ Ticket number format valid: {ticket_number}")
+        
+        # Step 8: Get player tickets to verify
+        print("Step 8: Retrieving player tickets")
+        response = requests.get(f"{self.api_url}/tickets/player/{qr_player_id}", headers=headers, timeout=30)
+        
+        if not response or response.status_code != 200:
+            error_msg = response.json().get('detail', 'Unknown error') if response else 'Request failed'
+            self.log_test("QR Flow - Get Player Tickets", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            return False
+        
+        tickets = response.json()
+        if not isinstance(tickets, list) or len(tickets) == 0:
+            self.log_test("QR Flow - Get Player Tickets", False, "No tickets found")
+            return False
+        
+        # Find our ticket
+        our_ticket = None
+        for ticket in tickets:
+            if ticket.get('ticket_number') == ticket_number:
+                our_ticket = ticket
+                break
+        
+        if not our_ticket:
+            self.log_test("QR Flow - Ticket Verification", False, "Sold ticket not found in player tickets")
+            return False
+        
+        print(f"✅ Ticket found in player tickets")
+        print(f"   Passenger: {our_ticket.get('passenger_name')}")
+        print(f"   Route: {our_ticket.get('route_reference_number', 'N/A')}")
+        
+        # Step 9: Test QR verification endpoint
+        print("Step 9: Testing QR code verification")
+        response = requests.get(f"{self.api_url}/tickets/verify/{ticket_number}", timeout=30)
+        
+        if not response or response.status_code != 200:
+            error_msg = response.json().get('detail', 'Unknown error') if response else 'Request failed'
+            self.log_test("QR Flow - QR Verification", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            return False
+        
+        verify_resp = response.json()
+        if not verify_resp.get('valid'):
+            self.log_test("QR Flow - QR Verification", False, f"Ticket verification failed: {verify_resp.get('message')}")
+            return False
+        
+        print(f"✅ QR verification successful: {verify_resp.get('message')}")
+        
+        # All steps completed successfully
+        self.log_test("QR Ticket Sales Flow - Complete", True, f"Ticket {ticket_number} created and verified successfully")
+        
+        print("\n🎉 QR Ticket Sales Flow completed successfully!")
+        print(f"Final ticket number for QR: {ticket_number}")
+        
+        return True
+
     def run_all_tests(self):
         """Run all API tests in sequence"""
         print("🚀 Starting Bus Company API Tests...")
