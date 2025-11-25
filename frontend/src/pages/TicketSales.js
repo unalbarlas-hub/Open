@@ -91,7 +91,7 @@ export default function TicketSales({ user, onLogout }) {
         passenger_email: '',
         passenger_phone: '',
         passenger_nationality: 'Türkiye Cumhuriyeti Vatandaşı',
-        seat_number: 1,
+        seat_number: null,
         price: 0,
       });
       loadData();
