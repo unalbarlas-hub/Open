@@ -100,15 +100,29 @@ export default function TicketSales({ user, onLogout }) {
     }
   };
 
-  const handleRouteChange = (routeId) => {
+  const handleRouteChange = async (routeId) => {
     const route = routes.find((r) => r.id === routeId);
     if (route) {
       setFormData({
         ...formData,
         route_id: routeId,
         price: route.base_price,
+        seat_number: null, // Reset seat selection
       });
+      
+      // Dolu koltukları getir
+      try {
+        const response = await axios.get(`${API}/tickets/occupied-seats/${routeId}`);
+        setOccupiedSeats(response.data.occupied_seats);
+      } catch (error) {
+        console.error('Occupied seats fetch error:', error);
+        setOccupiedSeats([]);
+      }
     }
+  };
+
+  const handleSeatSelect = (seatNumber) => {
+    setFormData({ ...formData, seat_number: seatNumber });
   };
 
   const calculateNet = () => {
