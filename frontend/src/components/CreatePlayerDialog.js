@@ -57,21 +57,19 @@ export default function CreatePlayerDialog({ open, onOpenChange, onSuccess }) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="role">Rol</Label>
-            <Select
+            <select
+              id="role"
               value={formData.role}
-              onValueChange={(value) => setFormData({ ...formData, role: value })}
+              onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               data-testid="role-select"
+              required
             >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="owner" data-testid="role-owner">Şirket Sahibi</SelectItem>
-                <SelectItem value="accountant" data-testid="role-accountant">Muhasebeci</SelectItem>
-                <SelectItem value="ticketer" data-testid="role-ticketer">Biletiçi</SelectItem>
-                <SelectItem value="driver" data-testid="role-driver">Şoför</SelectItem>
-              </SelectContent>
-            </Select>
+              <option value="owner">Şirket Sahibi</option>
+              <option value="accountant">Muhasebeci</option>
+              <option value="ticketer">Biletçi</option>
+              <option value="driver">Şoför</option>
+            </select>
           </div>
           <Button type="submit" className="w-full" disabled={loading} data-testid="create-player-submit">
             {loading ? 'Oluşturuluyor...' : 'Profil Oluştur'}
