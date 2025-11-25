@@ -110,9 +110,10 @@ export default function TicketSales({ user, onLogout }) {
   };
 
   const calculateNet = () => {
-    const commissionAmount = (formData.price * formData.commission_percent) / 100;
-    const total = commissionAmount + formData.commission_fixed;
-    return formData.price - total;
+    const platformCommission = formData.price * 0.05; // %5 Abilet
+    const agentCommission = formData.price * 0.10; // %10 Biletçi
+    const totalDeductions = platformCommission + agentCommission;
+    return formData.price - totalDeductions; // %85 Şirket
   };
 
   if (loading) {
