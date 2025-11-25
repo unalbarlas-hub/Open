@@ -26,6 +26,7 @@ export default function Auth({ onLogin }) {
       const response = await axios.post(`${API}/auth/login`, loginData);
       toast.success('Giriş başarılı!');
       onLogin(response.data.user, response.data.token);
+      setTimeout(() => navigate('/dashboard'), 100);
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Giriş başarısız');
     } finally {
@@ -41,6 +42,7 @@ export default function Auth({ onLogin }) {
       const response = await axios.post(`${API}/auth/register`, registerData);
       toast.success('Kayıt başarılı!');
       onLogin(response.data.user, response.data.token);
+      setTimeout(() => navigate('/dashboard'), 100);
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Kayıt başarısız');
     } finally {
