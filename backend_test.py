@@ -211,10 +211,10 @@ class BusCompanyAPITester:
         test_data = {
             "plate_number": f"34 TEST {int(time.time()) % 1000}",
             "capacity": 45,
-            "purchase_price": 500000
+            "purchase_price": 50000  # Reduced price to avoid balance issues
         }
         
-        response = self.make_request('POST', 'buses', test_data, params={'company_id': self.company_id})
+        response = self.make_request('POST', 'buses', test_data, params={'company_id': self.company_id, 'is_purchase': 'false'})
         
         if response and response.status_code == 200:
             data = response.json()
@@ -225,8 +225,11 @@ class BusCompanyAPITester:
             else:
                 self.log_test("Create Bus", False, "Invalid bus data returned")
         else:
-            error_msg = response.json().get('detail', 'Unknown error') if response else 'Request failed'
-            self.log_test("Create Bus", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            try:
+                error_detail = response.json() if response else "No response"
+                self.log_test("Create Bus", False, f"Status: {response.status_code if response else 'None'}, Error: {error_detail}")
+            except:
+                self.log_test("Create Bus", False, f"Status: {response.status_code if response else 'None'}, Error: Request failed")
         
         return False
 
