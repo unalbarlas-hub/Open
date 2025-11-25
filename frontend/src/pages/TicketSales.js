@@ -169,7 +169,7 @@ export default function TicketSales({ user, onLogout }) {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="passenger_name">Yolcu Adı</Label>
+                  <Label htmlFor="passenger_name">Yolcu Adı Soyadı</Label>
                   <Input
                     id="passenger_name"
                     data-testid="passenger-name-input"
@@ -178,6 +178,74 @@ export default function TicketSales({ user, onLogout }) {
                       setFormData({ ...formData, passenger_name: e.target.value })
                     }
                     placeholder="Ahmet Yılmaz"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="passenger_nationality">Uyruk (Opsiyonel)</Label>
+                  <Select
+                    value={formData.passenger_nationality}
+                    onValueChange={(value) =>
+                      setFormData({ ...formData, passenger_nationality: value })
+                    }
+                    data-testid="passenger-nationality-select"
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Türkiye Cumhuriyeti Vatandaşı">Türkiye Cumhuriyeti Vatandaşı</SelectItem>
+                      <SelectItem value="Almanya">Almanya</SelectItem>
+                      <SelectItem value="Amerika Birleşik Devletleri">Amerika Birleşik Devletleri</SelectItem>
+                      <SelectItem value="İngiltere">İngiltere</SelectItem>
+                      <SelectItem value="Fransa">Fransa</SelectItem>
+                      <SelectItem value="Diğer">Diğer</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="passenger_id_number">TC Kimlik No</Label>
+                  <Input
+                    id="passenger_id_number"
+                    data-testid="passenger-id-input"
+                    value={formData.passenger_id_number}
+                    onChange={(e) =>
+                      setFormData({ ...formData, passenger_id_number: e.target.value })
+                    }
+                    placeholder="12345678901"
+                    maxLength="11"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="passenger_email">E-posta</Label>
+                  <Input
+                    id="passenger_email"
+                    data-testid="passenger-email-input"
+                    type="email"
+                    value={formData.passenger_email}
+                    onChange={(e) =>
+                      setFormData({ ...formData, passenger_email: e.target.value })
+                    }
+                    placeholder="yolcu@email.com"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="passenger_phone">Telefon</Label>
+                  <Input
+                    id="passenger_phone"
+                    data-testid="passenger-phone-input"
+                    type="tel"
+                    value={formData.passenger_phone}
+                    onChange={(e) =>
+                      setFormData({ ...formData, passenger_phone: e.target.value })
+                    }
+                    placeholder="05XX XXX XX XX"
                     required
                   />
                 </div>
