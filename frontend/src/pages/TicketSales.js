@@ -22,6 +22,9 @@ export default function TicketSales({ user, onLogout }) {
   const [tickets, setTickets] = useState([]);
   const [occupiedSeats, setOccupiedSeats] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showBoardingPass, setShowBoardingPass] = useState(false);
+  const [lastTicket, setLastTicket] = useState(null);
+  const [selectedRoute, setSelectedRoute] = useState(null);
   const [formData, setFormData] = useState({
     route_id: '',
     passenger_name: '',
