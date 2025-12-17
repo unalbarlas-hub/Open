@@ -258,7 +258,7 @@ export const footerLinks = {
   company: [
     { name: "About us", url: "#" },
     { name: "Careers", url: "#" },
-    { name: "Glovo Prime", url: "#" },
+    { name: "Motana Plus", url: "#" },
     { name: "Blog", url: "#" }
   ],
   partner: [
