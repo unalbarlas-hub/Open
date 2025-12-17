@@ -28,9 +28,9 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
           {/* Logo */}
           <a href="/" className="flex items-center gap-2 flex-shrink-0">
             <div className="w-10 h-10 bg-[#FFC244] rounded-xl flex items-center justify-center">
-              <span className="text-white font-black text-xl">G</span>
+              <span className="text-white font-black text-xl">M</span>
             </div>
-            <span className="text-[#1D1D1D] font-bold text-2xl hidden sm:block">glovo</span>
+            <span className="text-[#1D1D1D] font-bold text-2xl hidden sm:block">motana</span>
           </a>
 
           {/* Location selector */}
