@@ -239,7 +239,7 @@ export const promotions = [
   },
   {
     id: 3,
-    title: "Prime Members",
+    title: "Motana Plus",
     subtitle: "Unlimited free delivery for €5.99/month",
     bgColor: "#00A082",
     code: null
