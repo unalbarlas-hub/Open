@@ -9,52 +9,37 @@ import {
 } from './ui/dropdown-menu';
 
 const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
-  const [selectedLocation, setSelectedLocation] = useState('Kadıköy, İstanbul');
+  const [selectedLocation, setSelectedLocation] = useState('Barcelona, Spain');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('restoran');
 
   const locations = [
-    'Kadıköy, İstanbul',
-    'Beşiktaş, İstanbul',
-    'Şişli, İstanbul',
-    'Bakırköy, İstanbul',
-    'Ataşehir, İstanbul',
-    'Üsküdar, İstanbul'
-  ];
-
-  const tabs = [
-    { id: 'restoran', label: 'Restoran' },
-    { id: 'gelal', label: 'Gel Al' },
-    { id: 'mahalle', label: 'Mahalle' }
+    'Barcelona, Spain',
+    'Madrid, Spain',
+    'Valencia, Spain',
+    'Seville, Spain',
+    'Milan, Italy',
+    'Rome, Italy'
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm">
-      {/* Top bar */}
-      <div className="bg-[#FA0050] text-white py-2 px-4 text-center text-sm font-medium">
-        <span>🎉 İlk siparişinize özel %50 indirim! Kod: HOSGELDIN</span>
-      </div>
-      
-      {/* Main header */}
+    <header className="sticky top-0 z-50 bg-white border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-4 py-3">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
-          <div className="flex items-center gap-2">
-            <a href="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-[#FA0050] rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-xl">Y</span>
-              </div>
-              <span className="text-[#FA0050] font-bold text-xl hidden sm:block">yemeksepeti</span>
-            </a>
-          </div>
+          <a href="/" className="flex items-center gap-2 flex-shrink-0">
+            <div className="w-10 h-10 bg-[#FFC244] rounded-xl flex items-center justify-center">
+              <span className="text-white font-black text-xl">G</span>
+            </div>
+            <span className="text-[#1D1D1D] font-bold text-2xl hidden sm:block">glovo</span>
+          </a>
 
-          {/* Location selector - Desktop */}
+          {/* Location selector */}
           <div className="hidden md:flex items-center">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center gap-2 text-gray-700 hover:bg-gray-100">
-                  <MapPin className="w-5 h-5 text-[#FA0050]" />
-                  <span className="font-medium">{selectedLocation}</span>
+                <Button variant="ghost" className="flex items-center gap-2 text-gray-700 hover:bg-gray-50 rounded-full px-4">
+                  <MapPin className="w-5 h-5 text-[#00A082]" />
+                  <span className="font-medium max-w-[180px] truncate">{selectedLocation}</span>
                   <ChevronDown className="w-4 h-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -65,7 +50,7 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
                     onClick={() => setSelectedLocation(location)}
                     className="cursor-pointer"
                   >
-                    <MapPin className="w-4 h-4 mr-2 text-[#FA0050]" />
+                    <MapPin className="w-4 h-4 mr-2 text-[#00A082]" />
                     {location}
                   </DropdownMenuItem>
                 ))}
@@ -73,36 +58,36 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
             </DropdownMenu>
           </div>
 
-          {/* Search bar - Desktop */}
+          {/* Search bar */}
           <div className="hidden md:flex flex-1 max-w-xl">
             <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
-                placeholder="Restoran veya mutfak ara..."
+                placeholder="Search in Glovo"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && onSearch()}
-                className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-200 focus:border-[#FA0050] focus:ring-2 focus:ring-[#FA0050]/20 outline-none transition-all"
+                className="w-full pl-12 pr-4 py-3 rounded-full bg-gray-100 border-none focus:bg-white focus:ring-2 focus:ring-[#00A082] outline-none transition-all"
               />
             </div>
           </div>
 
-          {/* Right side buttons */}
+          {/* Right side */}
           <div className="flex items-center gap-2">
             <Button
               variant="ghost"
-              className="hidden sm:flex items-center gap-2 text-gray-700 hover:bg-gray-100"
+              className="hidden sm:flex items-center gap-2 text-gray-700 hover:bg-gray-50 rounded-full"
             >
               <User className="w-5 h-5" />
-              <span>Giriş Yap</span>
+              <span>Log in</span>
             </Button>
             
             <Button
-              className="bg-[#FA0050] hover:bg-[#E0004A] text-white rounded-full px-4"
+              className="bg-[#00A082] hover:bg-[#008A6E] text-white rounded-full px-5 h-11"
             >
-              <ShoppingBag className="w-5 h-5 mr-2" />
-              <span className="hidden sm:inline">Sepet</span>
+              <ShoppingBag className="w-5 h-5 sm:mr-2" />
+              <span className="hidden sm:inline">Cart</span>
             </Button>
 
             {/* Mobile menu button */}
@@ -116,47 +101,25 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
           </div>
         </div>
 
-        {/* Navigation tabs */}
-        <div className="flex items-center gap-1 mt-3 border-b border-gray-100 pb-2">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                activeTab === tab.id
-                  ? 'bg-[#FA0050] text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Mobile search */}
-        <div className="md:hidden mt-3">
-          <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Restoran veya mutfak ara..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-200 focus:border-[#FA0050] focus:ring-2 focus:ring-[#FA0050]/20 outline-none"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100 py-4 px-4">
-          <div className="flex flex-col gap-3">
+        {/* Mobile search & location */}
+        {mobileMenuOpen && (
+          <div className="md:hidden mt-4 space-y-3 pb-3">
+            <div className="relative w-full">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search in Glovo"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 rounded-full bg-gray-100 border-none focus:bg-white focus:ring-2 focus:ring-[#00A082] outline-none"
+              />
+            </div>
+            
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="w-full justify-between">
+                <Button variant="outline" className="w-full justify-between rounded-full">
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-[#FA0050]" />
+                    <MapPin className="w-5 h-5 text-[#00A082]" />
                     <span>{selectedLocation}</span>
                   </div>
                   <ChevronDown className="w-4 h-4" />
@@ -173,14 +136,14 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            
-            <Button variant="outline" className="w-full justify-start gap-2">
+
+            <Button variant="outline" className="w-full justify-start gap-2 rounded-full">
               <User className="w-5 h-5" />
-              <span>Giriş Yap</span>
+              <span>Log in</span>
             </Button>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 };
