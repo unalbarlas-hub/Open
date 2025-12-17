@@ -1,34 +1,29 @@
 import React, { useState, useMemo } from 'react';
 import './App.css';
 import Header from './components/Header';
-import PromotionBanner from './components/PromotionBanner';
-import Categories from './components/Categories';
-import QuickFilters from './components/QuickFilters';
+import CategoryGrid from './components/CategoryGrid';
+import PromoBanner from './components/PromoBanner';
+import CuisineFilters from './components/CuisineFilters';
 import RestaurantList from './components/RestaurantList';
 import RestaurantModal from './components/RestaurantModal';
 import Footer from './components/Footer';
-import { categories, restaurants, promotions } from './data/mock';
+import { categories, cuisineFilters, restaurants, promotions, quickFilters } from './data/mock';
 
 function App() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState('restaurants');
+  const [selectedCuisine, setSelectedCuisine] = useState('all');
+  const [activeFilters, setActiveFilters] = useState([]);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [filters, setFilters] = useState({
-    sortBy: 'recommended',
-    freeDelivery: false,
-    hasDiscount: false,
-    fastDelivery: false,
-    highRated: false
-  });
 
-  // Filter and sort restaurants
+  // Filter restaurants
   const filteredRestaurants = useMemo(() => {
     let result = [...restaurants];
 
-    // Filter by category
-    if (selectedCategory) {
-      result = result.filter(r => r.category === selectedCategory);
+    // Filter by cuisine
+    if (selectedCuisine !== 'all') {
+      result = result.filter(r => r.category === selectedCuisine);
     }
 
     // Filter by search query
@@ -40,41 +35,40 @@ function App() {
       );
     }
 
-    // Apply filters
-    if (filters.freeDelivery) {
+    // Apply quick filters
+    if (activeFilters.includes('Free Delivery')) {
       result = result.filter(r => r.deliveryFee === 0);
     }
-    if (filters.hasDiscount) {
+    if (activeFilters.includes('Offers')) {
       result = result.filter(r => r.discount);
     }
-    if (filters.fastDelivery) {
+    if (activeFilters.includes('Under 30 min')) {
       result = result.filter(r => parseInt(r.deliveryTime.split('-')[0]) <= 30);
     }
-    if (filters.highRated) {
+    if (activeFilters.includes('Top Rated')) {
       result = result.filter(r => r.rating >= 4.5);
     }
-
-    // Sort
-    switch (filters.sortBy) {
-      case 'rating':
-        result.sort((a, b) => b.rating - a.rating);
-        break;
-      case 'delivery':
-        result.sort((a, b) => parseInt(a.deliveryTime) - parseInt(b.deliveryTime));
-        break;
-      case 'minOrder':
-        result.sort((a, b) => a.minOrder - b.minOrder);
-        break;
-      default:
-        // recommended - keep original order
-        break;
+    if (activeFilters.includes('Prime')) {
+      result = result.filter(r => r.isPrime);
     }
 
     return result;
-  }, [selectedCategory, searchQuery, filters]);
+  }, [selectedCuisine, searchQuery, activeFilters]);
 
   const handleSearch = () => {
     // Search is handled by the filteredRestaurants memo
+  };
+
+  const handleSelectCategory = (slug) => {
+    setSelectedCategory(slug);
+  };
+
+  const handleToggleFilter = (filterName) => {
+    setActiveFilters(prev =>
+      prev.includes(filterName)
+        ? prev.filter(f => f !== filterName)
+        : [...prev, filterName]
+    );
   };
 
   const handleRestaurantClick = (restaurant) => {
@@ -88,7 +82,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#FAFAFA]">
       <Header
         onSearch={handleSearch}
         searchQuery={searchQuery}
@@ -96,23 +90,51 @@ function App() {
       />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
-        <PromotionBanner promotions={promotions} />
-        
-        <Categories
+        {/* Category Grid */}
+        <CategoryGrid
           categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
+          onSelectCategory={handleSelectCategory}
         />
 
-        <QuickFilters
-          filters={filters}
-          setFilters={setFilters}
-        />
+        {/* Promo Banner */}
+        <PromoBanner promotions={promotions} />
 
-        <RestaurantList
-          restaurants={filteredRestaurants}
-          onRestaurantClick={handleRestaurantClick}
-        />
+        {/* Restaurant Section */}
+        {selectedCategory === 'restaurants' && (
+          <>
+            <CuisineFilters
+              cuisineFilters={cuisineFilters}
+              selectedCuisine={selectedCuisine}
+              onSelectCuisine={setSelectedCuisine}
+              quickFilters={quickFilters}
+              activeFilters={activeFilters}
+              onToggleFilter={handleToggleFilter}
+            />
+
+            <RestaurantList
+              restaurants={filteredRestaurants}
+              title={selectedCuisine === 'all' ? 'All restaurants' : `${cuisineFilters.find(c => c.slug === selectedCuisine)?.name || ''} restaurants`}
+              onRestaurantClick={handleRestaurantClick}
+            />
+          </>
+        )}
+
+        {/* Other categories placeholder */}
+        {selectedCategory !== 'restaurants' && (
+          <div className="py-16 text-center">
+            <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-4xl">
+                {categories.find(c => c.slug === selectedCategory)?.icon}
+              </span>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">
+              {categories.find(c => c.slug === selectedCategory)?.name}
+            </h2>
+            <p className="text-gray-500">
+              Coming soon! This section is under development.
+            </p>
+          </div>
+        )}
       </main>
 
       <Footer />

@@ -2,7 +2,7 @@ import React from 'react';
 import RestaurantCard from './RestaurantCard';
 import { Utensils } from 'lucide-react';
 
-const RestaurantList = ({ restaurants, onRestaurantClick }) => {
+const RestaurantList = ({ restaurants, title, onRestaurantClick }) => {
   if (restaurants.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -10,10 +10,10 @@ const RestaurantList = ({ restaurants, onRestaurantClick }) => {
           <Utensils className="w-10 h-10 text-gray-400" />
         </div>
         <h3 className="text-xl font-semibold text-gray-800 mb-2">
-          Restoran bulunamadı
+          No restaurants found
         </h3>
         <p className="text-gray-500 max-w-md">
-          Aradığınız kriterlere uygun restoran bulunamadı. Farklı filtreler deneyebilirsiniz.
+          We couldn't find any restaurants matching your criteria. Try adjusting your filters.
         </p>
       </div>
     );
@@ -23,14 +23,14 @@ const RestaurantList = ({ restaurants, onRestaurantClick }) => {
     <div className="py-6">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold text-gray-900">
-          Yakınındaki Restoranlar
+          {title || 'Restaurants near you'}
         </h2>
         <span className="text-sm text-gray-500">
-          {restaurants.length} restoran bulundu
+          {restaurants.length} places
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         {restaurants.map((restaurant) => (
           <RestaurantCard
             key={restaurant.id}
