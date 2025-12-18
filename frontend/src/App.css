@@ -46,9 +46,9 @@ body {
   }
 }
 
-/* Button hover glow - Motana green */
+/* Button hover glow - Pizza Mozza orange */
 .btn-primary:hover {
-  box-shadow: 0 4px 20px rgba(0, 160, 130, 0.4);
+  box-shadow: 0 4px 20px rgba(255, 107, 53, 0.4);
 }
 
 /* Image loading skeleton */
