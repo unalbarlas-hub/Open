@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Gift, Truck, Crown } from 'lucide-react';
 import { Button } from './ui/button';
+import { useLanguage } from '../context/LanguageContext';
 
 const PromoBanner = ({ promotions }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const { getLocalizedName } = useLanguage();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -45,10 +47,10 @@ const PromoBanner = ({ promotions }) => {
                 </div>
                 <div>
                   <h3 className="text-white text-2xl sm:text-3xl font-bold mb-1">
-                    {promo.title}
+                    {getLocalizedName(promo.title)}
                   </h3>
                   <p className="text-white/90 text-base sm:text-lg mb-3">
-                    {promo.subtitle}
+                    {getLocalizedName(promo.subtitle)}
                   </p>
                   {promo.code && (
                     <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">

@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { ChevronLeft, ChevronRight, Truck, Percent, Clock, Star, Crown } from 'lucide-react';
 import { Button } from './ui/button';
+import { useLanguage } from '../context/LanguageContext';
 
 const CuisineFilters = ({ 
   cuisineFilters, 
@@ -11,6 +12,7 @@ const CuisineFilters = ({
   onToggleFilter 
 }) => {
   const scrollRef = useRef(null);
+  const { getLocalizedName } = useLanguage();
 
   const scroll = (direction) => {
     if (scrollRef.current) {
@@ -36,19 +38,19 @@ const CuisineFilters = ({
       <div className="flex flex-wrap gap-2">
         {quickFilters.map((filter) => {
           const Icon = filterIcons[filter.icon];
-          const isActive = activeFilters.includes(filter.name);
+          const isActive = activeFilters.includes(getLocalizedName(filter.name));
           return (
             <button
               key={filter.id}
-              onClick={() => onToggleFilter(filter.name)}
+              onClick={() => onToggleFilter(getLocalizedName(filter.name))}
               className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
                 isActive
-                  ? 'bg-[#00A082] text-white'
+                  ? 'bg-[#FF6B35] text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
               <Icon className="w-4 h-4" />
-              {filter.name}
+              {getLocalizedName(filter.name)}
             </button>
           );
         })}
@@ -80,7 +82,7 @@ const CuisineFilters = ({
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
-              {cuisine.name}
+              {getLocalizedName(cuisine.name)}
             </button>
           ))}
         </div>

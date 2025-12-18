@@ -1,8 +1,11 @@
 import React from 'react';
 import RestaurantCard from './RestaurantCard';
 import { Utensils } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const RestaurantList = ({ restaurants, title, onRestaurantClick }) => {
+  const { t } = useLanguage();
+
   if (restaurants.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -13,7 +16,7 @@ const RestaurantList = ({ restaurants, title, onRestaurantClick }) => {
           No restaurants found
         </h3>
         <p className="text-gray-500 max-w-md">
-          We couldn't find any restaurants matching your criteria. Try adjusting your filters.
+          We couldn't find any restaurants matching your criteria.
         </p>
       </div>
     );
@@ -23,10 +26,10 @@ const RestaurantList = ({ restaurants, title, onRestaurantClick }) => {
     <div className="py-6">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold text-gray-900">
-          {title || 'Restaurants near you'}
+          {title || t('allRestaurants')}
         </h2>
         <span className="text-sm text-gray-500">
-          {restaurants.length} places
+          {restaurants.length} {t('places')}
         </span>
       </div>
 
