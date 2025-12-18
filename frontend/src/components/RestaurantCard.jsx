@@ -5,7 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 
 const RestaurantCard = ({ restaurant, onClick }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
-  const { language, t, getLocalizedName } = useLanguage();
+  const { language, t } = useLanguage();
 
   const getCuisine = () => {
     if (typeof restaurant.cuisine === 'string') return restaurant.cuisine;
@@ -40,9 +40,9 @@ const RestaurantCard = ({ restaurant, onClick }) => {
         {/* Premium badge */}
         {restaurant.isPremium && (
           <div className="absolute top-3 left-3">
-            <Badge className="bg-[#FF6B35] hover:bg-[#FF6B35] text-white font-semibold px-2 py-1 rounded-lg gap-1">
+            <Badge className="bg-[#FFC244] hover:bg-[#FFC244] text-[#1D1D1D] font-semibold px-2 py-1 rounded-lg gap-1">
               <Crown className="w-3 h-3" />
-              Premium
+              Plus
             </Badge>
           </div>
         )}
@@ -78,11 +78,11 @@ const RestaurantCard = ({ restaurant, onClick }) => {
       {/* Content */}
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-1">
-          <h3 className="font-bold text-gray-900 text-base line-clamp-1 group-hover:text-[#FF6B35] transition-colors">
+          <h3 className="font-bold text-gray-900 text-base line-clamp-1 group-hover:text-[#00A082] transition-colors">
             {getName()}
           </h3>
           <div className="flex items-center gap-1 flex-shrink-0">
-            <Star className="w-4 h-4 fill-[#FF6B35] text-[#FF6B35]" />
+            <Star className="w-4 h-4 fill-[#FFC244] text-[#FFC244]" />
             <span className="text-sm font-bold text-gray-800">{restaurant.rating}</span>
           </div>
         </div>

@@ -79,9 +79,9 @@ const RestaurantModal = ({ restaurant, isOpen, onClose }) => {
           
           {restaurant.isPremium && (
             <div className="absolute top-4 left-4">
-              <Badge className="bg-[#FF6B35] hover:bg-[#FF6B35] text-white font-semibold gap-1">
+              <Badge className="bg-[#FFC244] hover:bg-[#FFC244] text-[#1D1D1D] font-semibold gap-1">
                 <Crown className="w-3 h-3" />
-                Pizza Mozza Premium
+                Motana Plus
               </Badge>
             </div>
           )}
@@ -100,7 +100,7 @@ const RestaurantModal = ({ restaurant, isOpen, onClose }) => {
         <div className="px-6 py-4 border-b border-gray-100">
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <div className="flex items-center gap-1">
-              <Star className="w-4 h-4 fill-[#FF6B35] text-[#FF6B35]" />
+              <Star className="w-4 h-4 fill-[#FFC244] text-[#FFC244]" />
               <span className="font-bold text-gray-800">{restaurant.rating}</span>
               <span className="text-gray-500">({restaurant.reviewCount.toLocaleString()})</span>
             </div>
@@ -141,7 +141,7 @@ const RestaurantModal = ({ restaurant, isOpen, onClose }) => {
                 <div className="flex-1 min-w-0">
                   <h4 className="font-semibold text-gray-900">{getLocalizedName(item.name)}</h4>
                   <p className="text-sm text-gray-500 line-clamp-2">{item.description}</p>
-                  <p className="font-bold text-[#FF6B35] mt-1">€{item.price.toFixed(2)}</p>
+                  <p className="font-bold text-[#00A082] mt-1">€{item.price.toFixed(2)}</p>
                 </div>
                 <div className="flex items-center flex-shrink-0">
                   {cart[item.id] ? (
@@ -157,7 +157,7 @@ const RestaurantModal = ({ restaurant, isOpen, onClose }) => {
                       <span className="font-semibold w-5 text-center">{cart[item.id]}</span>
                       <Button
                         size="icon"
-                        className="h-8 w-8 rounded-full bg-[#FF6B35] hover:bg-[#E55A2B]"
+                        className="h-8 w-8 rounded-full bg-[#00A082] hover:bg-[#008A6E]"
                         onClick={() => addToCart(item)}
                       >
                         <Plus className="w-4 h-4" />
@@ -166,7 +166,7 @@ const RestaurantModal = ({ restaurant, isOpen, onClose }) => {
                   ) : (
                     <Button
                       size="icon"
-                      className="h-10 w-10 rounded-full bg-[#FF6B35] hover:bg-[#E55A2B]"
+                      className="h-10 w-10 rounded-full bg-[#00A082] hover:bg-[#008A6E]"
                       onClick={() => addToCart(item)}
                     >
                       <Plus className="w-5 h-5" />
@@ -181,7 +181,7 @@ const RestaurantModal = ({ restaurant, isOpen, onClose }) => {
         {/* Cart footer */}
         {getTotalItems() > 0 && (
           <div className="px-6 py-4 border-t border-gray-100 bg-gray-50">
-            <Button className="w-full bg-[#FF6B35] hover:bg-[#E55A2B] text-white h-12 rounded-xl text-base font-semibold">
+            <Button className="w-full bg-[#00A082] hover:bg-[#008A6E] text-white h-12 rounded-xl text-base font-semibold">
               <ShoppingBag className="w-5 h-5 mr-2" />
               {t('viewCart')} ({getTotalItems()}) · €{getTotalPrice().toFixed(2)}
             </Button>

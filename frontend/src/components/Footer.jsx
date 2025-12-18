@@ -9,7 +9,7 @@ const Footer = () => {
   return (
     <footer className="bg-[#1D1D1D] text-white mt-16">
       {/* App download section */}
-      <div className="bg-[#FF6B35] py-8">
+      <div className="bg-[#00A082] py-8">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">
@@ -42,28 +42,25 @@ const Footer = () => {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 bg-[#FF6B35] rounded-xl flex items-center justify-center">
-                <span className="text-white text-lg">🍕</span>
+              <div className="w-10 h-10 bg-[#00A082] rounded-xl flex items-center justify-center">
+                <span className="text-white font-black text-xl">M</span>
               </div>
-              <div>
-                <span className="text-[#FF6B35] font-bold text-xl">Pizza</span>
-                <span className="text-white font-bold text-xl">Mozza</span>
-              </div>
+              <span className="text-white font-bold text-2xl">motana</span>
             </div>
             <p className="text-gray-400 text-sm mb-6">
               Batumi, Georgia 🇬🇪
             </p>
             <div className="flex gap-3">
-              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#FF6B35] transition-colors">
+              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#00A082] transition-colors">
                 <Facebook className="w-5 h-5" />
               </a>
-              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#FF6B35] transition-colors">
+              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#00A082] transition-colors">
                 <Twitter className="w-5 h-5" />
               </a>
-              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#FF6B35] transition-colors">
+              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#00A082] transition-colors">
                 <Instagram className="w-5 h-5" />
               </a>
-              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#FF6B35] transition-colors">
+              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#00A082] transition-colors">
                 <Linkedin className="w-5 h-5" />
               </a>
             </div>

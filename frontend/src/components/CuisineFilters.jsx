@@ -45,7 +45,7 @@ const CuisineFilters = ({
               onClick={() => onToggleFilter(getLocalizedName(filter.name))}
               className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
                 isActive
-                  ? 'bg-[#FF6B35] text-white'
+                  ? 'bg-[#00A082] text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
