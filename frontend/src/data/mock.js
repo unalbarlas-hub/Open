@@ -1,10 +1,10 @@
-// Mock data for Pizza Mozza - Batumi, Georgia
+// Mock data for Motana - Batumi, Georgia
 
 // Multi-language translations
 export const translations = {
   en: {
     whatDoYouNeed: "What do you need?",
-    searchPlaceholder: "Search in Pizza Mozza",
+    searchPlaceholder: "Search in Motana",
     logIn: "Log in",
     cart: "Cart",
     viewCart: "View cart",
@@ -20,7 +20,7 @@ export const translations = {
     delivery: "delivery",
     min: "min",
     reviews: "reviews",
-    getTheApp: "Get the Pizza Mozza app",
+    getTheApp: "Get the Motana app",
     appSubtitle: "Order your favorite food, anytime",
     company: "Company",
     aboutUs: "About us",
@@ -41,11 +41,11 @@ export const translations = {
     shops: "Shops",
     flowers: "Flowers",
     new: "New",
-    copyright: "© 2025 Pizza Mozza. All rights reserved."
+    copyright: "© 2025 Motana. All rights reserved."
   },
   tr: {
     whatDoYouNeed: "Ne sipariş etmek istersin?",
-    searchPlaceholder: "Pizza Mozza'da ara",
+    searchPlaceholder: "Motana'da ara",
     logIn: "Giriş Yap",
     cart: "Sepet",
     viewCart: "Sepeti gör",
@@ -61,7 +61,7 @@ export const translations = {
     delivery: "teslimat",
     min: "dk",
     reviews: "değerlendirme",
-    getTheApp: "Pizza Mozza uygulamasını indir",
+    getTheApp: "Motana uygulamasını indir",
     appSubtitle: "Favori yemeklerini istediğin zaman sipariş et",
     company: "Şirket",
     aboutUs: "Hakkımızda",
@@ -82,11 +82,11 @@ export const translations = {
     shops: "Mağazalar",
     flowers: "Çiçek",
     new: "Yeni",
-    copyright: "© 2025 Pizza Mozza. Tüm hakları saklıdır."
+    copyright: "© 2025 Motana. Tüm hakları saklıdır."
   },
   ka: {
     whatDoYouNeed: "რა გსურთ?",
-    searchPlaceholder: "ძიება Pizza Mozza-ში",
+    searchPlaceholder: "ძიება Motana-ში",
     logIn: "შესვლა",
     cart: "კალათა",
     viewCart: "კალათის ნახვა",
@@ -102,7 +102,7 @@ export const translations = {
     delivery: "მიტანა",
     min: "წუთი",
     reviews: "მიმოხილვა",
-    getTheApp: "ჩამოტვირთე Pizza Mozza აპლიკაცია",
+    getTheApp: "ჩამოტვირთე Motana აპლიკაცია",
     appSubtitle: "შეუკვეთე საყვარელი საკვები ნებისმიერ დროს",
     company: "კომპანია",
     aboutUs: "ჩვენ შესახებ",
@@ -123,11 +123,11 @@ export const translations = {
     shops: "მაღაზიები",
     flowers: "ყვავილები",
     new: "ახალი",
-    copyright: "© 2025 Pizza Mozza. ყველა უფლება დაცულია."
+    copyright: "© 2025 Motana. ყველა უფლება დაცულია."
   },
   ru: {
     whatDoYouNeed: "Что вы хотите?",
-    searchPlaceholder: "Поиск в Pizza Mozza",
+    searchPlaceholder: "Поиск в Motana",
     logIn: "Войти",
     cart: "Корзина",
     viewCart: "Посмотреть корзину",
@@ -143,7 +143,7 @@ export const translations = {
     delivery: "доставка",
     min: "мин",
     reviews: "отзывов",
-    getTheApp: "Скачайте приложение Pizza Mozza",
+    getTheApp: "Скачайте приложение Motana",
     appSubtitle: "Заказывайте любимую еду в любое время",
     company: "Компания",
     aboutUs: "О нас",
@@ -164,13 +164,13 @@ export const translations = {
     shops: "Магазины",
     flowers: "Цветы",
     new: "Новый",
-    copyright: "© 2025 Pizza Mozza. Все права защищены."
+    copyright: "© 2025 Motana. Все права защищены."
   }
 };
 
 export const categories = [
-  { id: 1, name: { en: "Restaurants", tr: "Restoranlar", ka: "რესტორნები", ru: "Рестораны" }, icon: "🍽️", slug: "restaurants", color: "#FF6B35" },
-  { id: 2, name: { en: "Groceries", tr: "Market", ka: "სუპერმარკეტი", ru: "Продукты" }, icon: "🛒", slug: "groceries", color: "#00A082" },
+  { id: 1, name: { en: "Restaurants", tr: "Restoranlar", ka: "რესტორნები", ru: "Рестораны" }, icon: "🍽️", slug: "restaurants", color: "#00A082" },
+  { id: 2, name: { en: "Groceries", tr: "Market", ka: "სუპერმარკეტი", ru: "Продукты" }, icon: "🛒", slug: "groceries", color: "#FFC244" },
   { id: 3, name: { en: "Pharmacy", tr: "Eczane", ka: "აფთიაქი", ru: "Аптека" }, icon: "💊", slug: "pharmacy", color: "#FF6B6B" },
   { id: 4, name: { en: "Shops", tr: "Mağazalar", ka: "მაღაზიები", ru: "Магазины" }, icon: "🛍️", slug: "shops", color: "#9B59B6" },
   { id: 5, name: { en: "Courier", tr: "Kurye", ka: "კურიერი", ru: "Курьер" }, icon: "📦", slug: "courier", color: "#3498DB" },
@@ -223,8 +223,8 @@ export const restaurants = [
   },
   {
     id: 3,
-    name: "Pizza Monza",
-    nameKa: "პიცა მონცა",
+    name: "Pizza Mozza",
+    nameKa: "პიცა მოცა",
     image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop",
     cuisine: { en: "Pizza, Italian", tr: "Pizza, İtalyan", ka: "პიცა, იტალიური", ru: "Пицца, Итальянская" },
     rating: 4.8,
@@ -378,21 +378,21 @@ export const promotions = [
     id: 1,
     title: { en: "Free Delivery", tr: "Ücretsiz Teslimat", ka: "უფასო მიტანა", ru: "Бесплатная доставка" },
     subtitle: { en: "On your first 3 orders", tr: "İlk 3 siparişinizde", ka: "პირველ 3 შეკვეთაზე", ru: "На первые 3 заказа" },
-    bgColor: "#FF6B35",
+    bgColor: "#00A082",
     code: "BATUMI"
   },
   {
     id: 2,
     title: { en: "Flash Deals", tr: "Fırsat Günleri", ka: "შეთავაზები", ru: "Быстрые скидки" },
     subtitle: { en: "Up to 50% off selected restaurants", tr: "Seçili restoranlarda %50'ye varan indirim", ka: "50%-მდე ფასდაკლება", ru: "Скидки до 50%" },
-    bgColor: "#00A082",
+    bgColor: "#FFC244",
     code: null
   },
   {
     id: 3,
-    title: { en: "Pizza Mozza Premium", tr: "Pizza Mozza Premium", ka: "Pizza Mozza პრემიუმი", ru: "Pizza Mozza Премиум" },
+    title: { en: "Motana Plus", tr: "Motana Plus", ka: "Motana Plus", ru: "Motana Plus" },
     subtitle: { en: "Unlimited free delivery for €4.99/month", tr: "Aylık €4.99'a sınırsız ücretsiz teslimat", ka: "ულიმიტო უფასო მიტანა €4.99/თვეში", ru: "Безлимитная доставка за €4.99/мес" },
-    bgColor: "#FF6B35",
+    bgColor: "#00A082",
     code: null
   }
 ];
@@ -409,7 +409,7 @@ export const footerLinks = {
   company: [
     { name: { en: "About us", tr: "Hakkımızda", ka: "ჩვენ შესახებ", ru: "О нас" }, url: "#" },
     { name: { en: "Careers", tr: "Kariyer", ka: "კარიერა", ru: "Карьера" }, url: "#" },
-    { name: { en: "Pizza Mozza Premium", tr: "Pizza Mozza Premium", ka: "Pizza Mozza პრემიუმი", ru: "Pizza Mozza Премиум" }, url: "#" },
+    { name: { en: "Motana Plus", tr: "Motana Plus", ka: "Motana Plus", ru: "Motana Plus" }, url: "#" },
     { name: { en: "Blog", tr: "Blog", ka: "ბლოგი", ru: "Блог" }, url: "#" }
   ],
   partner: [

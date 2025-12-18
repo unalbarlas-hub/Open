@@ -11,7 +11,7 @@ import { useLanguage, languages } from '../context/LanguageContext';
 import { locations } from '../data/mock';
 
 const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
-  const { language, setLanguage, t, getLocalizedName } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const [selectedLocation, setSelectedLocation] = useState(locations[0]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -30,13 +30,10 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
           <a href="/" className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-10 h-10 bg-[#FF6B35] rounded-xl flex items-center justify-center">
-              <span className="text-white font-black text-lg">🍕</span>
+            <div className="w-10 h-10 bg-[#00A082] rounded-xl flex items-center justify-center">
+              <span className="text-white font-black text-xl">M</span>
             </div>
-            <div className="hidden sm:block">
-              <span className="text-[#FF6B35] font-bold text-xl">Pizza</span>
-              <span className="text-[#1D1D1D] font-bold text-xl">Mozza</span>
-            </div>
+            <span className="text-[#1D1D1D] font-bold text-2xl hidden sm:block">motana</span>
           </a>
 
           {/* Location selector */}
@@ -44,7 +41,7 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="flex items-center gap-2 text-gray-700 hover:bg-gray-50 rounded-full px-4">
-                  <MapPin className="w-5 h-5 text-[#FF6B35]" />
+                  <MapPin className="w-5 h-5 text-[#00A082]" />
                   <span className="font-medium max-w-[180px] truncate">{getLocationName(selectedLocation)}</span>
                   <ChevronDown className="w-4 h-4" />
                 </Button>
@@ -56,7 +53,7 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
                     onClick={() => setSelectedLocation(location)}
                     className="cursor-pointer"
                   >
-                    <MapPin className="w-4 h-4 mr-2 text-[#FF6B35]" />
+                    <MapPin className="w-4 h-4 mr-2 text-[#00A082]" />
                     {getLocationName(location)}
                   </DropdownMenuItem>
                 ))}
@@ -74,7 +71,7 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && onSearch()}
-                className="w-full pl-12 pr-4 py-3 rounded-full bg-gray-100 border-none focus:bg-white focus:ring-2 focus:ring-[#FF6B35] outline-none transition-all"
+                className="w-full pl-12 pr-4 py-3 rounded-full bg-gray-100 border-none focus:bg-white focus:ring-2 focus:ring-[#00A082] outline-none transition-all"
               />
             </div>
           </div>
@@ -94,7 +91,7 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
                   <DropdownMenuItem
                     key={lang.code}
                     onClick={() => setLanguage(lang.code)}
-                    className={`cursor-pointer ${language === lang.code ? 'bg-orange-50' : ''}`}
+                    className={`cursor-pointer ${language === lang.code ? 'bg-green-50' : ''}`}
                   >
                     <span className="mr-2 text-lg">{lang.flag}</span>
                     {lang.name}
@@ -112,7 +109,7 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
             </Button>
             
             <Button
-              className="bg-[#FF6B35] hover:bg-[#E55A2B] text-white rounded-full px-5 h-11"
+              className="bg-[#00A082] hover:bg-[#008A6E] text-white rounded-full px-5 h-11"
             >
               <ShoppingBag className="w-5 h-5 sm:mr-2" />
               <span className="hidden sm:inline">{t('cart')}</span>
@@ -139,7 +136,7 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
                 placeholder={t('searchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-full bg-gray-100 border-none focus:bg-white focus:ring-2 focus:ring-[#FF6B35] outline-none"
+                className="w-full pl-12 pr-4 py-3 rounded-full bg-gray-100 border-none focus:bg-white focus:ring-2 focus:ring-[#00A082] outline-none"
               />
             </div>
             
@@ -147,7 +144,7 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="w-full justify-between rounded-full">
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-[#FF6B35]" />
+                    <MapPin className="w-5 h-5 text-[#00A082]" />
                     <span>{getLocationName(selectedLocation)}</span>
                   </div>
                   <ChevronDown className="w-4 h-4" />
