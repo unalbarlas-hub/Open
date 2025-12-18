@@ -1,17 +1,20 @@
 import React from 'react';
 import { Facebook, Twitter, Instagram, Linkedin, Apple, Smartphone } from 'lucide-react';
 import { footerLinks } from '../data/mock';
+import { useLanguage } from '../context/LanguageContext';
 
 const Footer = () => {
+  const { t, getLocalizedName } = useLanguage();
+
   return (
     <footer className="bg-[#1D1D1D] text-white mt-16">
       {/* App download section */}
-      <div className="bg-[#00A082] py-8">
+      <div className="bg-[#FF6B35] py-8">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">
-              <h3 className="text-2xl font-bold mb-2">Get the Motana app</h3>
-              <p className="text-white/80">Order anything you want, whenever you want</p>
+              <h3 className="text-2xl font-bold mb-2">{t('getTheApp')}</h3>
+              <p className="text-white/80">{t('appSubtitle')}</p>
             </div>
             <div className="flex gap-4">
               <button className="flex items-center gap-3 bg-black px-5 py-3 rounded-xl hover:bg-gray-900 transition-colors">
@@ -39,25 +42,28 @@ const Footer = () => {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 bg-[#FFC244] rounded-xl flex items-center justify-center">
-                <span className="text-white font-black text-xl">M</span>
+              <div className="w-10 h-10 bg-[#FF6B35] rounded-xl flex items-center justify-center">
+                <span className="text-white text-lg">🍕</span>
               </div>
-              <span className="text-white font-bold text-2xl">motana</span>
+              <div>
+                <span className="text-[#FF6B35] font-bold text-xl">Pizza</span>
+                <span className="text-white font-bold text-xl">Mozza</span>
+              </div>
             </div>
             <p className="text-gray-400 text-sm mb-6">
-              Anything delivered. Food, groceries, pharmacy, and more.
+              Batumi, Georgia 🇬🇪
             </p>
             <div className="flex gap-3">
-              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#00A082] transition-colors">
+              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#FF6B35] transition-colors">
                 <Facebook className="w-5 h-5" />
               </a>
-              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#00A082] transition-colors">
+              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#FF6B35] transition-colors">
                 <Twitter className="w-5 h-5" />
               </a>
-              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#00A082] transition-colors">
+              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#FF6B35] transition-colors">
                 <Instagram className="w-5 h-5" />
               </a>
-              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#00A082] transition-colors">
+              <a href="#" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#FF6B35] transition-colors">
                 <Linkedin className="w-5 h-5" />
               </a>
             </div>
@@ -65,12 +71,12 @@ const Footer = () => {
 
           {/* Company */}
           <div>
-            <h4 className="font-semibold text-white mb-4">Company</h4>
+            <h4 className="font-semibold text-white mb-4">{t('company')}</h4>
             <ul className="space-y-3">
-              {footerLinks.company.map((link) => (
-                <li key={link.name}>
+              {footerLinks.company.map((link, index) => (
+                <li key={index}>
                   <a href={link.url} className="text-gray-400 hover:text-white text-sm transition-colors">
-                    {link.name}
+                    {getLocalizedName(link.name)}
                   </a>
                 </li>
               ))}
@@ -79,12 +85,12 @@ const Footer = () => {
 
           {/* Partner */}
           <div>
-            <h4 className="font-semibold text-white mb-4">Work with us</h4>
+            <h4 className="font-semibold text-white mb-4">{t('workWithUs')}</h4>
             <ul className="space-y-3">
-              {footerLinks.partner.map((link) => (
-                <li key={link.name}>
+              {footerLinks.partner.map((link, index) => (
+                <li key={index}>
                   <a href={link.url} className="text-gray-400 hover:text-white text-sm transition-colors">
-                    {link.name}
+                    {getLocalizedName(link.name)}
                   </a>
                 </li>
               ))}
@@ -93,12 +99,12 @@ const Footer = () => {
 
           {/* Links */}
           <div>
-            <h4 className="font-semibold text-white mb-4">Useful links</h4>
+            <h4 className="font-semibold text-white mb-4">{t('usefulLinks')}</h4>
             <ul className="space-y-3">
-              {footerLinks.links.map((link) => (
-                <li key={link.name}>
+              {footerLinks.links.map((link, index) => (
+                <li key={index}>
                   <a href={link.url} className="text-gray-400 hover:text-white text-sm transition-colors">
-                    {link.name}
+                    {getLocalizedName(link.name)}
                   </a>
                 </li>
               ))}
@@ -110,12 +116,11 @@ const Footer = () => {
         <div className="border-t border-gray-800 mt-12 pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-gray-500 text-sm">
-              © 2025 Motana. All rights reserved.
+              {t('copyright')}
             </p>
             <div className="flex items-center gap-4">
               <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/200px-Visa_Inc._logo.svg.png" alt="Visa" className="h-5 opacity-50 hover:opacity-100 transition-opacity" />
               <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/200px-Mastercard-logo.svg.png" alt="Mastercard" className="h-8 opacity-50 hover:opacity-100 transition-opacity" />
-              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/124px-PayPal.svg.png" alt="PayPal" className="h-5 opacity-50 hover:opacity-100 transition-opacity" />
             </div>
           </div>
         </div>
