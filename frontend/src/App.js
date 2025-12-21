@@ -14,10 +14,12 @@ import LoginModal from './components/LoginModal';
 import CartDrawer from './components/CartDrawer';
 import CheckoutModal from './components/CheckoutModal';
 import ProfileAddresses from './components/ProfileAddresses';
+import MyOrders from './components/MyOrders';
 import Footer from './components/Footer';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider, useCart } from './context/CartContext';
+import { NotificationProvider, useNotification } from './context/NotificationContext';
 import { categories, cuisineFilters, vehicleFilters, promotions, quickFilters } from './data/mock';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
@@ -26,6 +28,7 @@ function AppContent() {
   const { t, getLocalizedName } = useLanguage();
   const { isAuthenticated } = useAuth();
   const { fetchCart, itemCount } = useCart();
+  const { showOrderUpdate } = useNotification();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('restaurants');
