@@ -259,6 +259,7 @@ function AppContent() {
         onLoginClick={() => setIsLoginModalOpen(true)}
         onCartClick={handleCartClick}
         onProfileClick={handleProfileClick}
+        onOrdersClick={handleOrdersClick}
         cartItemCount={itemCount}
       />
 
