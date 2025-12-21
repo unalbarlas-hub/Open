@@ -14,14 +14,14 @@ def set_db(database):
 
 async def get_or_create_cart(user_id: str) -> dict:
     """Get existing cart or create new one"""
-    cart = await db.carts.find_one({"user_id": user_id})
+    cart = await db.carts.find_one({"user_id": user_id}, {"_id": 0})
     if not cart:
         cart = {
             "id": str(uuid.uuid4()),
             "user_id": user_id,
             "restaurant_id": None,
             "items": [],
-            "updated_at": datetime.utcnow()
+            "updated_at": datetime.utcnow().isoformat()
         }
         await db.carts.insert_one(cart)
     return cart
@@ -33,13 +33,13 @@ async def calculate_cart_totals(cart: dict) -> dict:
     restaurant = None
     
     if cart.get("restaurant_id"):
-        restaurant = await db.restaurants.find_one({"id": cart["restaurant_id"]})
+        restaurant = await db.restaurants.find_one({"id": cart["restaurant_id"]}, {"_id": 0})
         if restaurant:
             delivery_fee = restaurant.get("delivery_fee", 0)
     
     enriched_items = []
     for item in cart.get("items", []):
-        menu_item = await db.menu_items.find_one({"id": item["menu_item_id"]})
+        menu_item = await db.menu_items.find_one({"id": item["menu_item_id"]}, {"_id": 0})
         if menu_item:
             subtotal += menu_item["price"] * item["quantity"]
             enriched_items.append({
