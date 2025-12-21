@@ -108,11 +108,11 @@ async def add_to_cart(item_data: CartItemCreate, user_id: str = Depends(get_curr
         {"$set": {
             "restaurant_id": menu_item["restaurant_id"],
             "items": cart["items"],
-            "updated_at": datetime.utcnow()
+            "updated_at": datetime.utcnow().isoformat()
         }}
     )
     
-    updated_cart = await db.carts.find_one({"user_id": user_id})
+    updated_cart = await db.carts.find_one({"user_id": user_id}, {"_id": 0})
     return await calculate_cart_totals(updated_cart)
 
 @router.put("/items/{item_id}")
