@@ -1,0 +1,171 @@
+<analysis>**original_problem_statement:**
+The user initially requested a clone of the Turkish food delivery website . After the initial frontend was built, the request changed to cloning . The brand name was then changed to . Finally, the user provided a list of specific restaurants and requested the following features:
+-   The application name should be **Motana**.
+-   The location should be **Batumi, Georgia**.
+-   **Pizza Mozza** should be one of the restaurants, not the brand name.
+-   The app must support multiple languages: **Georgian, Turkish, English, and Russian**.
+-   Implement a full backend with the following features:
+    -   **Authentication:** Both Google social login and standard email/password registration.
+    -   **Order Flow:** A complete order cycle from location selection to placing an order.
+    -   **Payment:** Integration with Stripe and a Cash on Delivery option.
+    -   **User Profiles:** Ability for users to save and manage multiple addresses.
+    -   **Reviews:** A star-based rating system for orders.
+
+**User's preferred language**: Turkish
+
+**what currently exists?**
+A frontend-only clone of a food delivery application named Motana. The application is configured for Batumi, Georgia and includes a list of restaurants provided by the user. It features a fully functional UI with multi-language support (English, Turkish, Georgian, Russian) using mocked data from .
+
+The backend development has just begun. The agent has laid out the file structure, creating models and route files for authentication, users, restaurants, orders, etc. The required Python packages (like , ) have been installed. A  file detailing the API endpoints has also been created.
+
+**Last working item**:
+-   Last item agent was working: The agent was scaffolding the backend. The very last action was creating the route files for orders, payments, and a data seeding script. The next step was intended to be updating the main  file to incorporate all the newly created API routes.
+-   Status: IN PROGRESS
+-   Agent Testing Done: N
+-   Which testing method agent to use? backend testing agent
+-   User Testing Done: N
+
+**All Pending/In progress Issue list**:
+-   Issue 1: (P0) The backend implementation is incomplete. The created route files (, , , , , ) contain placeholder or initial boilerplate code that needs to be fully implemented.
+
+  -   Issues Detail:
+      -   Issue 1: Complete Backend Logic Implementation
+          -   Attempted fixes: N/A. The work has just been started.
+          -   Next debug checklist:
+              1.  Update  to import and register all the new routers from the  directory.
+              2.  Restart the backend server and check logs to ensure it starts without errors.
+              3.  Implement the logic for each endpoint defined in  within its respective route file. Start with user registration and login.
+              4.  Create a script or endpoint to run the  to populate the database with initial restaurant data.
+          -   Why fix this issue and what will be achieved with the fix?: This will create the necessary server-side functionality to support user accounts, orders, payments, and restaurant data, moving the application from a mock-data prototype to a dynamic web app.
+          -   Status: NOT STARTED
+          -   Is recurring issue? N
+          -   Should Test frontend/backend/both after fix?: backend
+          -   Blocked on other issue: None
+
+**In progress Task List**:
+-   Task 1: (P0) Integrate all newly created backend routers into .
+    -   Where to resume: Edit  to import the routers for auth, address, restaurant, cart, order, and payment, and then include them in the FastAPI app instance.
+    -   What will be achieved with this?: This will make the defined API endpoints accessible, although they will not have full functionality until the logic is implemented.
+    -   Status: NOT STARTED
+    -   Should Test frontend/backend/both after fix?: backend
+    -   Blocked on something: None.
+
+**Upcoming and Future Tasks**
+-   **Upcoming Tasks:**
+    -   (P0) Implement JWT (email/password) authentication logic in  and .
+    -   (P0) Implement the database seeding by running .
+    -   (P1) Implement Google Social Login.
+    -   (P1) Implement the logic for all CRUD operations related to user addresses, orders, cart management, and reviews.
+    -   (P1) Implement the payment routes in , including logic for both Stripe and Cash on Delivery. **Note:** The agent needs to ask the user for the Stripe API key or proceed with a mock implementation.
+-   **Future Tasks:**
+    -   (P2) Refactor the entire frontend to remove  and connect all components to the live backend APIs.
+    -   (P2) Implement the user profile section where they can view past orders and manage saved addresses.
+
+**Completed work in this session**
+-   **Frontend Development (DONE):**
+    -   Created a complete, multi-language frontend for a food delivery app named Motana.
+    -   Implemented UI for Homepage, Header, Footer, Restaurant Lists/Cards, Restaurant Detail Modal, Category Filters, and a Language Switcher.
+    -   Populated the UI with user-specified restaurant data for Batumi, Georgia.
+    -   Successfully reverted branding from Pizza Mozza back to Motana as per user correction, while keeping the multi-language support and restaurant data.
+-   **Backend Scaffolding (DONE):**
+    -   Created  to define the API structure.
+    -   Installed necessary Python dependencies.
+    -   Created file structure for backend models, authentication, and API routes.
+
+**Earlier issues found/mentioned but not fixed**
+-   None. The agent was responsive to all user requests and corrections.
+
+**Known issue recurrence from previous fork**
+-   None.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+-   **Frontend:** React, React Router, React Context API (for language),  for API calls, TailwindCSS.
+-   **Backend:** FastAPI, MongoDB (with ), Pydantic.
+-   **Authentication:** JWT for email/password, OAuth for Google Social Login (planned).
+-   **Payments:** Stripe API (planned), Cash on Delivery (planned).
+-   **Architecture:** Full-stack with a decoupled frontend and backend communicating via a REST API.
+
+**key DB schema**
+(Based on )
+-   **User:** uid=0(root) gid=0(root) groups=0(root), , , , , .
+-   **Address:** uid=0(root) gid=0(root) groups=0(root), ,  (e.g., Home, Work), , , .
+-   **Restaurant:** uid=0(root) gid=0(root) groups=0(root), , , , , , , , , .
+-   **MenuItem:** uid=0(root) gid=0(root) groups=0(root), , , , , , .
+-   **Cart:** uid=0(root) gid=0(root) groups=0(root), ,  (list of ), .
+-   **Order:** uid=0(root) gid=0(root) groups=0(root), , , , , ,  (e.g., pending, confirmed, delivered), , , .
+-   **Review:** uid=0(root) gid=0(root) groups=0(root), , , ,  (stars), , .
+
+**changes in tech stack**
+-   None.
+
+**All files of reference**
+-   : Defines the API contract for backend development.
+-   : Contains all Pydantic and MongoDB models for the application data.
+-   : Contains helper functions for password hashing/verification and JWT creation.
+-   : The newly created files that will house the API endpoint logic.
+-   : The main FastAPI application file that needs to be updated.
+-   : Contains all the mock data currently driving the frontend.
+-   : Manages the multi-language state for the frontend.
+-   : Main React component, wraps the app in the LanguageProvider.
+-   : Contains the branding, navigation, and language switcher.
+
+**Areas that need refactoring**:
+-   The entire frontend will need refactoring to replace calls to  with  API calls to the backend once it's functional.
+
+**key api endpoints**
+(As defined in )
+-   
+-   
+-   
+-   
+-   
+-   
+-   
+-   
+-   
+-   
+
+**Critical Info for New Agent**
+-   The user has confirmed a set of requirements for the backend. Stick to the plan outlined in .
+-   The user wants both **Stripe** and **Cash on Delivery**. You must ask the user for their **Stripe API Key**. If they don't provide one, inform them you will proceed with a mocked Stripe implementation that can be replaced later.
+-   The backend code is currently just a skeleton. Your primary task is to implement the full logic for all models, routes, and services.
+-   After the backend is complete and tested, the next major phase will be to integrate it with the frontend, removing all mocked data.
+
+**documents and test_reports created in this job**
+-   
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  : Konum önplanda olan login taraflarınıda sorunsuz hale getiremim sipariş oluşumu ve sonrası değerlendirmeler ödemeden sonra olsun
+2.  : Anladım! Backend geliştirmesine geçmeden önce birkaç detayı netleştirmek istiyorum... [Asks about Auth, Order Flow, Payment, Location, Reviews]
+3.  : Giriş ve kayıt sistemi. Hem Google sosyal giriş hem de e-posta veya şifre ile devam edebilsin. Sipariş akışı. Doğru. Ödeme sistemi Stripe entegrasyonu yapalım ve kapıda ödeme seçeneği de olsun. Konum sistemi, birden fazla adres ekleyebilsinler. Puanlama da yıldız puanı olabilir.
+4.  : Harika! Kapsamlı bir sistem oluşturacağız. Başlamadan önce: **Stripe API Key**... Şimdi backend planını ve contracts dosyasını oluşturuyorum:
+5.  : Yanlış oldu. Pizza mozza restaurantlardan biri olacak. Bizim markamız Motana ilk hali gibi
+6.  : Anladım! Marka ismi **Motana** olacak, **Pizza Mozza** ise restoranlardan biri olacak. Hemen düzeltiyorum:
+7.  : Ve pizza mozza olacak . Nu restauranlarıda eklermisin .batumi Gürcistan da faaliyet gösterecek . Dil desteği gürcüce , türkçe, İngilizce,rusça olsun
+8.  : Motana olacak marka ismi
+9.  : Clone Glovo
+10. : Start the task now!!
+
+**Project Health Check:**
+-   **Broken:** The backend is non-functional as it's only been scaffolded.
+-   **Mocked:** The entire frontend is currently running on mocked data located in .
+
+**3rd Party Integrations**
+-   **Stripe (Payments):** Planned. Requires User API Key.
+-   **Google OAuth (Social Login):** Planned. Will require configuration of credentials.
+
+**Testing status**
+-   Testing agent used after significant changes: NO
+-   Troubleshoot agent used after agent stuck in loop: NO
+-   Test files created: []
+-   Known regressions: []
+
+**Credentials to test flow:**
+-   None yet. User registration needs to be implemented first.
+
+**What agent forgot to execute**
+-   The agent has not yet implemented the logic to run . This is a crucial next step to populate the database for development and testing.
+-   The agent has created the files for Google Social Login but hasn't started its implementation. The focus was on scaffolding the entire backend structure first.</analysis>
