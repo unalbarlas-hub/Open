@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
-import { MapPin, Search, User, ShoppingBag, ChevronDown, Menu, X, Globe } from 'lucide-react';
+import { MapPin, Search, User, ShoppingBag, ChevronDown, Menu, X, Globe, LogOut } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from './ui/dropdown-menu';
 import { useLanguage, languages } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { locations } from '../data/mock';
 
-const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
+const Header = ({ onSearch, searchQuery, setSearchQuery, onLoginClick, onCartClick, cartItemCount = 0 }) => {
   const { language, setLanguage, t } = useLanguage();
+  const { user, isAuthenticated, logout } = useAuth();
   const [selectedLocation, setSelectedLocation] = useState(locations[0]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -100,19 +103,71 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button
-              variant="ghost"
-              className="hidden sm:flex items-center gap-2 text-gray-700 hover:bg-gray-50 rounded-full"
-            >
-              <User className="w-5 h-5" />
-              <span>{t('logIn')}</span>
-            </Button>
+            {/* User menu / Login */}
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="hidden sm:flex items-center gap-2 text-gray-700 hover:bg-gray-50 rounded-full"
+                  >
+                    <div className="w-8 h-8 bg-[#00A082] rounded-full flex items-center justify-center text-white font-semibold">
+                      {user?.name?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+                    <span className="max-w-[100px] truncate">{user?.name?.split(' ')[0]}</span>
+                    <ChevronDown className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <div className="px-3 py-2 border-b">
+                    <p className="font-semibold text-gray-900">{user?.name}</p>
+                    <p className="text-sm text-gray-500 truncate">{user?.email}</p>
+                  </div>
+                  <DropdownMenuItem className="cursor-pointer">
+                    <User className="w-4 h-4 mr-2" />
+                    {t('profile')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer">
+                    <ShoppingBag className="w-4 h-4 mr-2" />
+                    {t('myOrders')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer">
+                    <MapPin className="w-4 h-4 mr-2" />
+                    {t('myAddresses')}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem 
+                    className="cursor-pointer text-red-600"
+                    onClick={logout}
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    {t('logOut')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button
+                variant="ghost"
+                className="hidden sm:flex items-center gap-2 text-gray-700 hover:bg-gray-50 rounded-full"
+                onClick={onLoginClick}
+              >
+                <User className="w-5 h-5" />
+                <span>{t('logIn')}</span>
+              </Button>
+            )}
             
+            {/* Cart button */}
             <Button
-              className="bg-[#00A082] hover:bg-[#008A6E] text-white rounded-full px-5 h-11"
+              className="bg-[#00A082] hover:bg-[#008A6E] text-white rounded-full px-5 h-11 relative"
+              onClick={onCartClick}
             >
               <ShoppingBag className="w-5 h-5 sm:mr-2" />
               <span className="hidden sm:inline">{t('cart')}</span>
+              {cartItemCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
+                  {cartItemCount > 9 ? '9+' : cartItemCount}
+                </span>
+              )}
             </Button>
 
             {/* Mobile menu button */}
@@ -162,10 +217,31 @@ const Header = ({ onSearch, searchQuery, setSearchQuery }) => {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="outline" className="w-full justify-start gap-2 rounded-full">
-              <User className="w-5 h-5" />
-              <span>{t('logIn')}</span>
-            </Button>
+            {isAuthenticated ? (
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-[#00A082] rounded-full flex items-center justify-center text-white font-semibold">
+                    {user?.name?.charAt(0).toUpperCase() || 'U'}
+                  </div>
+                  <div>
+                    <p className="font-semibold">{user?.name}</p>
+                    <p className="text-sm text-gray-500">{user?.email}</p>
+                  </div>
+                </div>
+                <Button variant="ghost" size="sm" onClick={logout}>
+                  <LogOut className="w-5 h-5 text-red-500" />
+                </Button>
+              </div>
+            ) : (
+              <Button 
+                variant="outline" 
+                className="w-full justify-start gap-2 rounded-full"
+                onClick={onLoginClick}
+              >
+                <User className="w-5 h-5" />
+                <span>{t('logIn')}</span>
+              </Button>
+            )}
           </div>
         )}
       </div>
