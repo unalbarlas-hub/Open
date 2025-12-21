@@ -377,7 +377,7 @@ const OrderDetail = ({ order, language, getStatusText, formatDate, onRate }) => 
       {/* Live Status Tracker */}
       {!isCancelled && (
         <div className="bg-gray-50 rounded-xl p-4">
-          <h4 className="font-semibold text-gray-900 mb-4">{t('orderStatus')}</h4>
+          <h4 className="font-semibold text-gray-900 mb-4">Order Status</h4>
           
           {/* Status Progress */}
           <div className="relative">
