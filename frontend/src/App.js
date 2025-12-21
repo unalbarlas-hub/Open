@@ -13,6 +13,7 @@ import VehicleModal from './components/VehicleModal';
 import LoginModal from './components/LoginModal';
 import CartDrawer from './components/CartDrawer';
 import CheckoutModal from './components/CheckoutModal';
+import ProfileAddresses from './components/ProfileAddresses';
 import Footer from './components/Footer';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -38,6 +39,7 @@ function AppContent() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isProfileAddressesOpen, setIsProfileAddressesOpen] = useState(false);
   
   // Data from API
   const [restaurants, setRestaurants] = useState([]);
