@@ -176,6 +176,63 @@ class Rating(RatingCreate):
     restaurant_id: str
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
+# Vehicle Rental Models
+class VehicleType(str, Enum):
+    CAR = "car"
+    MOTORCYCLE = "motorcycle"
+    SCOOTER = "scooter"
+
+class RentalDuration(str, Enum):
+    HOURLY = "hourly"
+    DAILY = "daily"
+
+class Vehicle(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    name_translations: Dict[str, str]  # {en, tr, ka, ru}
+    type: VehicleType
+    image: str
+    brand: str
+    model: str
+    year: int
+    seats: int
+    transmission: str  # "automatic" or "manual"
+    fuel_type: str
+    hourly_rate: float
+    daily_rate: float
+    rating: float = 0.0
+    review_count: int = 0
+    is_available: bool = True
+    features: List[str] = []
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class VehicleRentalCreate(BaseModel):
+    vehicle_id: str
+    address_id: str
+    duration_type: RentalDuration
+    duration_value: int  # hours or days
+    start_date: datetime
+    payment_method: PaymentMethod
+    stripe_payment_intent_id: Optional[str] = None
+
+class VehicleRental(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    vehicle_id: str
+    vehicle: Optional[Vehicle] = None
+    address_id: str
+    address: Optional[Address] = None
+    duration_type: RentalDuration
+    duration_value: int
+    start_date: datetime
+    end_date: datetime
+    total_price: float
+    payment_method: PaymentMethod
+    payment_status: PaymentStatus = PaymentStatus.PENDING
+    stripe_payment_intent_id: Optional[str] = None
+    status: str = "pending"  # pending, confirmed, active, completed, cancelled
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
 # Payment Models
 class PaymentIntentCreate(BaseModel):
     amount: float
