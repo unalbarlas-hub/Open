@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { MapPin, Search, User, ShoppingBag, ChevronDown, Menu, X, Globe, LogOut } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { MapPin, Search, User, ShoppingBag, ChevronDown, Menu, X, Globe, LogOut, Navigation, Loader2 } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
@@ -12,11 +12,83 @@ import { useLanguage, languages } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { locations } from '../data/mock';
 
-const Header = ({ onSearch, searchQuery, setSearchQuery, onLoginClick, onCartClick, cartItemCount = 0 }) => {
+const Header = ({ onSearch, searchQuery, setSearchQuery, onLoginClick, onCartClick, onProfileClick, cartItemCount = 0 }) => {
   const { language, setLanguage, t } = useLanguage();
   const { user, isAuthenticated, logout } = useAuth();
   const [selectedLocation, setSelectedLocation] = useState(locations[0]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [detectingLocation, setDetectingLocation] = useState(false);
+  const [detectedAddress, setDetectedAddress] = useState(null);
+
+  // Auto-detect location on mount
+  useEffect(() => {
+    const savedLocation = localStorage.getItem('motana_location');
+    if (savedLocation) {
+      try {
+        const parsed = JSON.parse(savedLocation);
+        setDetectedAddress(parsed);
+      } catch (e) {
+        // ignore
+      }
+    }
+  }, []);
+
+  const detectCurrentLocation = async () => {
+    if (!navigator.geolocation) {
+      alert('Geolocation is not supported by your browser');
+      return;
+    }
+
+    setDetectingLocation(true);
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        
+        try {
+          // Use Nominatim (OpenStreetMap) for reverse geocoding
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`
+          );
+          const data = await response.json();
+          
+          const address = data.address || {};
+          const shortAddress = address.road 
+            ? `${address.road}${address.house_number ? ' ' + address.house_number : ''}`
+            : (address.suburb || address.neighbourhood || data.display_name?.split(',')[0] || 'Unknown');
+          
+          const locationData = {
+            name: shortAddress,
+            city: address.city || address.town || address.village || 'Batumi',
+            full: data.display_name,
+            latitude,
+            longitude,
+          };
+          
+          setDetectedAddress(locationData);
+          localStorage.setItem('motana_location', JSON.stringify(locationData));
+        } catch (error) {
+          console.error('Reverse geocoding failed:', error);
+          setDetectedAddress({
+            name: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
+            city: 'Unknown',
+            latitude,
+            longitude,
+          });
+        } finally {
+          setDetectingLocation(false);
+        }
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        setDetectingLocation(false);
+        if (error.code === 1) {
+          alert('Please allow location access to detect your address');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  };
 
   const getLocationName = (loc) => {
     switch(language) {
@@ -25,6 +97,19 @@ const Header = ({ onSearch, searchQuery, setSearchQuery, onLoginClick, onCartCli
       case 'ru': return loc.nameRu;
       default: return loc.name;
     }
+  };
+
+  const getCurrentLocationDisplay = () => {
+    if (detectedAddress) {
+      return detectedAddress.name;
+    }
+    return getLocationName(selectedLocation);
+  };
+
+  const handleSelectLocation = (location) => {
+    setSelectedLocation(location);
+    setDetectedAddress(null);
+    localStorage.removeItem('motana_location');
   };
 
   return (
@@ -44,19 +129,51 @@ const Header = ({ onSearch, searchQuery, setSearchQuery, onLoginClick, onCartCli
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="flex items-center gap-2 text-gray-700 hover:bg-gray-50 rounded-full px-4">
-                  <MapPin className="w-5 h-5 text-[#00A082]" />
-                  <span className="font-medium max-w-[180px] truncate">{getLocationName(selectedLocation)}</span>
+                  {detectingLocation ? (
+                    <Loader2 className="w-5 h-5 text-[#00A082] animate-spin" />
+                  ) : (
+                    <MapPin className="w-5 h-5 text-[#00A082]" />
+                  )}
+                  <span className="font-medium max-w-[180px] truncate">
+                    {detectingLocation ? 'Detecting...' : getCurrentLocationDisplay()}
+                  </span>
                   <ChevronDown className="w-4 h-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuContent align="start" className="w-64">
+                {/* Auto-detect option */}
+                <DropdownMenuItem
+                  onClick={detectCurrentLocation}
+                  disabled={detectingLocation}
+                  className="cursor-pointer text-[#00A082] font-medium"
+                >
+                  <Navigation className="w-4 h-4 mr-2" />
+                  {detectingLocation ? 'Detecting...' : 'Use Current Location'}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                
+                {/* Detected address if available */}
+                {detectedAddress && (
+                  <>
+                    <DropdownMenuItem className="cursor-default bg-green-50">
+                      <MapPin className="w-4 h-4 mr-2 text-[#00A082]" />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium truncate">{detectedAddress.name}</p>
+                        <p className="text-xs text-gray-500">{detectedAddress.city}</p>
+                      </div>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                )}
+                
+                {/* Preset locations */}
                 {locations.map((location) => (
                   <DropdownMenuItem
                     key={location.name}
-                    onClick={() => setSelectedLocation(location)}
-                    className="cursor-pointer"
+                    onClick={() => handleSelectLocation(location)}
+                    className={`cursor-pointer ${!detectedAddress && selectedLocation.name === location.name ? 'bg-gray-50' : ''}`}
                   >
-                    <MapPin className="w-4 h-4 mr-2 text-[#00A082]" />
+                    <MapPin className="w-4 h-4 mr-2 text-gray-400" />
                     {getLocationName(location)}
                   </DropdownMenuItem>
                 ))}
@@ -123,17 +240,13 @@ const Header = ({ onSearch, searchQuery, setSearchQuery, onLoginClick, onCartCli
                     <p className="font-semibold text-gray-900">{user?.name}</p>
                     <p className="text-sm text-gray-500 truncate">{user?.email}</p>
                   </div>
-                  <DropdownMenuItem className="cursor-pointer">
-                    <User className="w-4 h-4 mr-2" />
-                    {t('profile')}
+                  <DropdownMenuItem className="cursor-pointer" onClick={onProfileClick}>
+                    <MapPin className="w-4 h-4 mr-2" />
+                    {t('myAddresses')}
                   </DropdownMenuItem>
                   <DropdownMenuItem className="cursor-pointer">
                     <ShoppingBag className="w-4 h-4 mr-2" />
                     {t('myOrders')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="cursor-pointer">
-                    <MapPin className="w-4 h-4 mr-2" />
-                    {t('myAddresses')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
@@ -195,41 +308,78 @@ const Header = ({ onSearch, searchQuery, setSearchQuery, onLoginClick, onCartCli
               />
             </div>
             
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="w-full justify-between rounded-full">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-[#00A082]" />
-                    <span>{getLocationName(selectedLocation)}</span>
-                  </div>
-                  <ChevronDown className="w-4 h-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-full">
-                {locations.map((location) => (
-                  <DropdownMenuItem
-                    key={location.name}
-                    onClick={() => setSelectedLocation(location)}
-                  >
-                    {getLocationName(location)}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {isAuthenticated ? (
-              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-[#00A082] rounded-full flex items-center justify-center text-white font-semibold">
-                    {user?.name?.charAt(0).toUpperCase() || 'U'}
-                  </div>
-                  <div>
-                    <p className="font-semibold">{user?.name}</p>
-                    <p className="text-sm text-gray-500">{user?.email}</p>
+            {/* Mobile location with auto-detect */}
+            <div className="space-y-2">
+              <Button
+                onClick={detectCurrentLocation}
+                disabled={detectingLocation}
+                variant="outline"
+                className="w-full justify-center gap-2 rounded-full text-[#00A082] border-[#00A082]"
+              >
+                {detectingLocation ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <Navigation className="w-5 h-5" />
+                )}
+                {detectingLocation ? 'Detecting...' : 'Use Current Location'}
+              </Button>
+              
+              {detectedAddress && (
+                <div className="flex items-center gap-2 p-3 bg-green-50 rounded-xl">
+                  <MapPin className="w-5 h-5 text-[#00A082]" />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium truncate">{detectedAddress.name}</p>
+                    <p className="text-xs text-gray-500">{detectedAddress.city}</p>
                   </div>
                 </div>
-                <Button variant="ghost" size="sm" onClick={logout}>
-                  <LogOut className="w-5 h-5 text-red-500" />
+              )}
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="w-full justify-between rounded-full">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-5 h-5 text-gray-400" />
+                      <span>{getLocationName(selectedLocation)}</span>
+                    </div>
+                    <ChevronDown className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-full">
+                  {locations.map((location) => (
+                    <DropdownMenuItem
+                      key={location.name}
+                      onClick={() => handleSelectLocation(location)}
+                    >
+                      {getLocationName(location)}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
+            {isAuthenticated ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-[#00A082] rounded-full flex items-center justify-center text-white font-semibold">
+                      {user?.name?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+                    <div>
+                      <p className="font-semibold">{user?.name}</p>
+                      <p className="text-sm text-gray-500">{user?.email}</p>
+                    </div>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={logout}>
+                    <LogOut className="w-5 h-5 text-red-500" />
+                  </Button>
+                </div>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start gap-2 rounded-full"
+                  onClick={onProfileClick}
+                >
+                  <MapPin className="w-5 h-5 text-[#00A082]" />
+                  {t('myAddresses')}
                 </Button>
               </div>
             ) : (
