@@ -96,15 +96,28 @@ async def create_order(order_data: OrderCreate, user_id: str = Depends(get_curre
 @router.get("", response_model=List[Order])
 async def get_orders(user_id: str = Depends(get_current_user_id)):
     """Get all orders for current user"""
-    orders = await db.orders.find({"user_id": user_id}).sort("created_at", -1).to_list(100)
+    orders = await db.orders.find({"user_id": user_id}, {"_id": 0}).sort("created_at", -1).to_list(100)
     
     enriched_orders = []
     for order in orders:
-        restaurant = await db.restaurants.find_one({"id": order["restaurant_id"]})
-        address = await db.addresses.find_one({"id": order["address_id"]})
+        restaurant = await db.restaurants.find_one({"id": order["restaurant_id"]}, {"_id": 0})
+        address = await db.addresses.find_one({"id": order["address_id"]}, {"_id": 0})
+        rating = await db.ratings.find_one({"order_id": order["id"]}, {"_id": 0})
+        
+        # Enrich items with menu item details
+        enriched_items = []
+        for item in order.get("items", []):
+            menu_item = await db.menu_items.find_one({"id": item.get("menu_item_id")}, {"_id": 0})
+            enriched_items.append({
+                **item,
+                "menu_item": menu_item
+            })
+        
         order["restaurant"] = restaurant
         order["address"] = address
-        enriched_orders.append(Order(**order))
+        order["items"] = enriched_items
+        order["rating"] = rating
+        enriched_orders.append(order)
     
     return enriched_orders
 
