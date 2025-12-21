@@ -54,13 +54,13 @@ const CategoryGrid = ({ categories, onSelectCategory, selectedCategory }) => {
           >
             <div 
               className="w-16 h-16 rounded-2xl flex items-center justify-center mb-3 transition-transform group-hover:scale-110"
-              style={{ backgroundColor: `${category.color}15` }}
+              style={{ backgroundColor: selectedCategory === category.slug ? `${category.color}30` : `${category.color}15` }}
             >
               <div style={{ color: category.color }}>
                 {categoryIcons[category.slug] || <span className="text-3xl">{category.icon}</span>}
               </div>
             </div>
-            <span className="text-sm font-semibold text-gray-700 text-center">
+            <span className={`text-sm font-semibold text-center ${selectedCategory === category.slug ? 'text-[#00A082]' : 'text-gray-700'}`}>
               {getLocalizedName(category.name)}
             </span>
           </button>
