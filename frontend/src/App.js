@@ -375,6 +375,11 @@ function AppContent() {
         isOpen={isProfileAddressesOpen}
         onClose={() => setIsProfileAddressesOpen(false)}
       />
+
+      <MyOrders
+        isOpen={isMyOrdersOpen}
+        onClose={() => setIsMyOrdersOpen(false)}
+      />
     </div>
   );
 }
@@ -384,7 +389,9 @@ function App() {
     <LanguageProvider>
       <AuthProvider>
         <CartProvider>
-          <AppContent />
+          <NotificationProvider>
+            <AppContent />
+          </NotificationProvider>
         </CartProvider>
       </AuthProvider>
     </LanguageProvider>
