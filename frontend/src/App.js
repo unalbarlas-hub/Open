@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import axios from 'axios';
 import './App.css';
 import Header from './components/Header';
 import CategoryGrid from './components/CategoryGrid';
@@ -6,18 +7,77 @@ import PromoBanner from './components/PromoBanner';
 import CuisineFilters from './components/CuisineFilters';
 import RestaurantList from './components/RestaurantList';
 import RestaurantModal from './components/RestaurantModal';
+import VehicleList from './components/VehicleList';
+import VehicleFilters from './components/VehicleFilters';
+import VehicleModal from './components/VehicleModal';
+import LoginModal from './components/LoginModal';
+import CartDrawer from './components/CartDrawer';
+import CheckoutModal from './components/CheckoutModal';
 import Footer from './components/Footer';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
-import { categories, cuisineFilters, restaurants, promotions, quickFilters } from './data/mock';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { CartProvider, useCart } from './context/CartContext';
+import { categories, cuisineFilters, vehicleFilters, promotions, quickFilters } from './data/mock';
+
+const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 function AppContent() {
   const { t, getLocalizedName } = useLanguage();
+  const { isAuthenticated } = useAuth();
+  const { fetchCart, itemCount } = useCart();
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('restaurants');
   const [selectedCuisine, setSelectedCuisine] = useState('all');
+  const [selectedVehicleType, setSelectedVehicleType] = useState('all');
   const [activeFilters, setActiveFilters] = useState([]);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [isRestaurantModalOpen, setIsRestaurantModalOpen] = useState(false);
+  const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  
+  // Data from API
+  const [restaurants, setRestaurants] = useState([]);
+  const [vehicles, setVehicles] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch restaurants
+  useEffect(() => {
+    const fetchRestaurants = async () => {
+      try {
+        const response = await axios.get(`${API_URL}/api/restaurants`);
+        setRestaurants(response.data);
+      } catch (error) {
+        console.error('Failed to fetch restaurants:', error);
+      }
+    };
+    fetchRestaurants();
+  }, []);
+
+  // Fetch vehicles
+  useEffect(() => {
+    const fetchVehicles = async () => {
+      try {
+        const response = await axios.get(`${API_URL}/api/vehicles`);
+        setVehicles(response.data);
+      } catch (error) {
+        console.error('Failed to fetch vehicles:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchVehicles();
+  }, []);
+
+  // Fetch cart when authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchCart();
+    }
+  }, [isAuthenticated, fetchCart]);
 
   // Filter restaurants
   const filteredRestaurants = useMemo(() => {
@@ -33,7 +93,7 @@ function AppContent() {
       const query = searchQuery.toLowerCase();
       result = result.filter(r =>
         r.name.toLowerCase().includes(query) ||
-        (r.nameKa && r.nameKa.toLowerCase().includes(query))
+        (r.name_ka && r.name_ka.toLowerCase().includes(query))
       );
     }
 
@@ -45,30 +105,51 @@ function AppContent() {
     const premiumText = quickFilters.find(f => f.icon === 'crown');
 
     if (freeDeliveryText && activeFilters.includes(getLocalizedName(freeDeliveryText.name))) {
-      result = result.filter(r => r.deliveryFee === 0);
+      result = result.filter(r => r.delivery_fee === 0);
     }
     if (offersText && activeFilters.includes(getLocalizedName(offersText.name))) {
       result = result.filter(r => r.discount);
     }
     if (under30Text && activeFilters.includes(getLocalizedName(under30Text.name))) {
-      result = result.filter(r => parseInt(r.deliveryTime.split('-')[0]) <= 30);
+      result = result.filter(r => parseInt(r.delivery_time.split('-')[0]) <= 30);
     }
     if (topRatedText && activeFilters.includes(getLocalizedName(topRatedText.name))) {
       result = result.filter(r => r.rating >= 4.5);
     }
     if (premiumText && activeFilters.includes(getLocalizedName(premiumText.name))) {
-      result = result.filter(r => r.isPremium);
+      result = result.filter(r => r.is_premium);
     }
 
     return result;
-  }, [selectedCuisine, searchQuery, activeFilters, getLocalizedName]);
+  }, [restaurants, selectedCuisine, searchQuery, activeFilters, getLocalizedName]);
+
+  // Filter vehicles
+  const filteredVehicles = useMemo(() => {
+    let result = [...vehicles];
+
+    if (selectedVehicleType !== 'all') {
+      result = result.filter(v => v.type === selectedVehicleType);
+    }
+
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter(v =>
+        v.name.toLowerCase().includes(query) ||
+        v.brand.toLowerCase().includes(query) ||
+        v.model.toLowerCase().includes(query)
+      );
+    }
+
+    return result;
+  }, [vehicles, selectedVehicleType, searchQuery]);
 
   const handleSearch = () => {
-    // Search is handled by the filteredRestaurants memo
+    // Search is handled by the filtered memos
   };
 
   const handleSelectCategory = (slug) => {
     setSelectedCategory(slug);
+    setSearchQuery('');
   };
 
   const handleToggleFilter = (filterName) => {
@@ -81,15 +162,61 @@ function AppContent() {
 
   const handleRestaurantClick = (restaurant) => {
     setSelectedRestaurant(restaurant);
-    setIsModalOpen(true);
+    setIsRestaurantModalOpen(true);
   };
 
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
+  const handleCloseRestaurantModal = () => {
+    setIsRestaurantModalOpen(false);
     setSelectedRestaurant(null);
   };
 
+  const handleVehicleClick = (vehicle) => {
+    setSelectedVehicle(vehicle);
+    setIsVehicleModalOpen(true);
+  };
+
+  const handleCloseVehicleModal = () => {
+    setIsVehicleModalOpen(false);
+    setSelectedVehicle(null);
+  };
+
+  const handleVehicleRent = (data) => {
+    if (data.requiresAuth) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+    // For now, just show success - vehicle rental checkout can be added
+    alert(`Rental request: ${data.vehicle.name} for ${data.durationValue} ${data.durationType === 'hourly' ? 'hours' : 'days'} - Total: €${data.totalPrice}`);
+    setIsVehicleModalOpen(false);
+  };
+
+  const handleCartClick = () => {
+    if (!isAuthenticated) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+    setIsCartOpen(true);
+  };
+
+  const handleCheckout = () => {
+    setIsCartOpen(false);
+    setIsCheckoutOpen(true);
+  };
+
+  const handleOrderSuccess = () => {
+    setIsCheckoutOpen(false);
+    fetchCart();
+  };
+
   const getTitle = () => {
+    if (selectedCategory === 'vehicles') {
+      if (selectedVehicleType === 'all') {
+        return t('allVehicles');
+      }
+      const filter = vehicleFilters.find(f => f.slug === selectedVehicleType);
+      return filter ? getLocalizedName(filter.name) : t('allVehicles');
+    }
+    
     if (selectedCuisine === 'all') {
       return t('allRestaurants');
     }
@@ -103,6 +230,9 @@ function AppContent() {
         onSearch={handleSearch}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
+        onLoginClick={() => setIsLoginModalOpen(true)}
+        onCartClick={handleCartClick}
+        cartItemCount={itemCount}
       />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
@@ -118,6 +248,7 @@ function AppContent() {
         <CategoryGrid
           categories={categories}
           onSelectCategory={handleSelectCategory}
+          selectedCategory={selectedCategory}
         />
 
         {/* Promo Banner */}
@@ -143,8 +274,25 @@ function AppContent() {
           </>
         )}
 
+        {/* Vehicle Rental Section */}
+        {selectedCategory === 'vehicles' && (
+          <>
+            <VehicleFilters
+              filters={vehicleFilters}
+              selectedType={selectedVehicleType}
+              onSelectType={setSelectedVehicleType}
+            />
+
+            <VehicleList
+              vehicles={filteredVehicles}
+              title={getTitle()}
+              onVehicleClick={handleVehicleClick}
+            />
+          </>
+        )}
+
         {/* Other categories placeholder */}
-        {selectedCategory !== 'restaurants' && (
+        {selectedCategory !== 'restaurants' && selectedCategory !== 'vehicles' && (
           <div className="py-16 text-center">
             <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="text-4xl">
@@ -163,10 +311,36 @@ function AppContent() {
 
       <Footer />
 
+      {/* Modals */}
       <RestaurantModal
         restaurant={selectedRestaurant}
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
+        isOpen={isRestaurantModalOpen}
+        onClose={handleCloseRestaurantModal}
+        onLoginRequired={() => setIsLoginModalOpen(true)}
+      />
+
+      <VehicleModal
+        vehicle={selectedVehicle}
+        isOpen={isVehicleModalOpen}
+        onClose={handleCloseVehicleModal}
+        onRent={handleVehicleRent}
+      />
+
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+      />
+
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        onCheckout={handleCheckout}
+      />
+
+      <CheckoutModal
+        isOpen={isCheckoutOpen}
+        onClose={() => setIsCheckoutOpen(false)}
+        onSuccess={handleOrderSuccess}
       />
     </div>
   );
@@ -175,7 +349,11 @@ function AppContent() {
 function App() {
   return (
     <LanguageProvider>
-      <AppContent />
+      <AuthProvider>
+        <CartProvider>
+          <AppContent />
+        </CartProvider>
+      </AuthProvider>
     </LanguageProvider>
   );
 }
