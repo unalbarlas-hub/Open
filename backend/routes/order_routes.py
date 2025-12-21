@@ -157,6 +157,39 @@ async def update_order_status(order_id: str, status: OrderStatus, user_id: str =
     
     return {"message": f"Order status updated to {status.value}"}
 
+@router.post("/{order_id}/simulate-progress")
+async def simulate_order_progress(order_id: str, user_id: str = Depends(get_current_user_id)):
+    """Simulate order progress through all stages (for demo purposes)"""
+    order = await db.orders.find_one({"id": order_id, "user_id": user_id})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    current_status = order["status"]
+    status_flow = ["pending", "confirmed", "preparing", "on_the_way", "arriving", "delivered"]
+    
+    try:
+        current_index = status_flow.index(current_status)
+        if current_index < len(status_flow) - 1:
+            next_status = status_flow[current_index + 1]
+            
+            update_data = {
+                "status": next_status,
+                "updated_at": datetime.utcnow().isoformat()
+            }
+            
+            if next_status == "delivered":
+                update_data["delivered_at"] = datetime.utcnow().isoformat()
+                if order["payment_method"] == "cash":
+                    update_data["payment_status"] = PaymentStatus.PAID.value
+            
+            await db.orders.update_one({"id": order_id}, {"$set": update_data})
+            
+            return {"message": f"Order progressed to {next_status}", "new_status": next_status}
+        else:
+            return {"message": "Order already delivered", "new_status": current_status}
+    except ValueError:
+        return {"message": "Invalid current status", "new_status": current_status}
+
 @router.post("/{order_id}/rating", response_model=Rating)
 async def rate_order(order_id: str, rating_data: RatingCreate, user_id: str = Depends(get_current_user_id)):
     """Rate an order (only after delivery)"""
