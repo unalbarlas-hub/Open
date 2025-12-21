@@ -1,4 +1,4 @@
-"""Seed database with initial restaurant and menu data"""
+"""Seed database with initial restaurant, menu, and vehicle data"""
 import asyncio
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
@@ -25,7 +25,7 @@ restaurants_data = [
         "is_new": False,
         "category": "doner",
         "is_active": True,
-        "created_at": datetime.utcnow()
+        "created_at": datetime.utcnow().isoformat()
     },
     {
         "id": str(uuid.uuid4()),
@@ -42,7 +42,7 @@ restaurants_data = [
         "is_new": False,
         "category": "turkish",
         "is_active": True,
-        "created_at": datetime.utcnow()
+        "created_at": datetime.utcnow().isoformat()
     },
     {
         "id": str(uuid.uuid4()),
@@ -59,7 +59,7 @@ restaurants_data = [
         "is_new": False,
         "category": "pizza",
         "is_active": True,
-        "created_at": datetime.utcnow()
+        "created_at": datetime.utcnow().isoformat()
     },
     {
         "id": str(uuid.uuid4()),
@@ -76,7 +76,7 @@ restaurants_data = [
         "is_new": False,
         "category": "burgers",
         "is_active": True,
-        "created_at": datetime.utcnow()
+        "created_at": datetime.utcnow().isoformat()
     },
     {
         "id": str(uuid.uuid4()),
@@ -93,7 +93,7 @@ restaurants_data = [
         "is_new": False,
         "category": "burgers",
         "is_active": True,
-        "created_at": datetime.utcnow()
+        "created_at": datetime.utcnow().isoformat()
     },
     {
         "id": str(uuid.uuid4()),
@@ -110,7 +110,7 @@ restaurants_data = [
         "is_new": False,
         "category": "kebab",
         "is_active": True,
-        "created_at": datetime.utcnow()
+        "created_at": datetime.utcnow().isoformat()
     }
 ]
 
@@ -124,6 +124,170 @@ menu_items_template = [
     {"name": {"en": "Ayran", "tr": "Ayran", "ka": "აირანი", "ru": "Айран"}, "description": "Traditional yogurt drink", "price": 2.49, "image": "https://images.unsplash.com/photo-1544252890-c3e95e463348?w=200&h=150&fit=crop"},
 ]
 
+# Vehicle data for car rental
+vehicles_data = [
+    {
+        "id": str(uuid.uuid4()),
+        "name": "Toyota Corolla",
+        "name_translations": {"en": "Toyota Corolla", "tr": "Toyota Corolla", "ka": "Toyota Corolla", "ru": "Тойота Королла"},
+        "type": "car",
+        "image": "https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=400&h=300&fit=crop",
+        "brand": "Toyota",
+        "model": "Corolla",
+        "year": 2023,
+        "seats": 5,
+        "transmission": "automatic",
+        "fuel_type": "petrol",
+        "hourly_rate": 8.0,
+        "daily_rate": 45.0,
+        "rating": 4.8,
+        "review_count": 156,
+        "is_available": True,
+        "features": ["AC", "Bluetooth", "USB", "GPS"],
+        "created_at": datetime.utcnow().isoformat()
+    },
+    {
+        "id": str(uuid.uuid4()),
+        "name": "Mercedes C-Class",
+        "name_translations": {"en": "Mercedes C-Class", "tr": "Mercedes C-Serisi", "ka": "მერსედესი C-კლასი", "ru": "Мерседес C-Класс"},
+        "type": "car",
+        "image": "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop",
+        "brand": "Mercedes",
+        "model": "C-Class",
+        "year": 2024,
+        "seats": 5,
+        "transmission": "automatic",
+        "fuel_type": "petrol",
+        "hourly_rate": 15.0,
+        "daily_rate": 85.0,
+        "rating": 4.9,
+        "review_count": 89,
+        "is_available": True,
+        "features": ["AC", "Bluetooth", "USB", "GPS", "Leather Seats", "Sunroof"],
+        "created_at": datetime.utcnow().isoformat()
+    },
+    {
+        "id": str(uuid.uuid4()),
+        "name": "BMW 3 Series",
+        "name_translations": {"en": "BMW 3 Series", "tr": "BMW 3 Serisi", "ka": "BMW 3 სერია", "ru": "БМВ 3 Серия"},
+        "type": "car",
+        "image": "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400&h=300&fit=crop",
+        "brand": "BMW",
+        "model": "3 Series",
+        "year": 2023,
+        "seats": 5,
+        "transmission": "automatic",
+        "fuel_type": "petrol",
+        "hourly_rate": 14.0,
+        "daily_rate": 80.0,
+        "rating": 4.7,
+        "review_count": 112,
+        "is_available": True,
+        "features": ["AC", "Bluetooth", "USB", "GPS", "Sport Mode"],
+        "created_at": datetime.utcnow().isoformat()
+    },
+    {
+        "id": str(uuid.uuid4()),
+        "name": "Hyundai Accent",
+        "name_translations": {"en": "Hyundai Accent", "tr": "Hyundai Accent", "ka": "ჰიუნდაი აქცენტი", "ru": "Хендай Акцент"},
+        "type": "car",
+        "image": "https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=400&h=300&fit=crop",
+        "brand": "Hyundai",
+        "model": "Accent",
+        "year": 2022,
+        "seats": 5,
+        "transmission": "manual",
+        "fuel_type": "petrol",
+        "hourly_rate": 6.0,
+        "daily_rate": 35.0,
+        "rating": 4.5,
+        "review_count": 203,
+        "is_available": True,
+        "features": ["AC", "Bluetooth", "USB"],
+        "created_at": datetime.utcnow().isoformat()
+    },
+    {
+        "id": str(uuid.uuid4()),
+        "name": "Honda PCX 125",
+        "name_translations": {"en": "Honda PCX 125", "tr": "Honda PCX 125", "ka": "ჰონდა PCX 125", "ru": "Хонда PCX 125"},
+        "type": "scooter",
+        "image": "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=400&h=300&fit=crop",
+        "brand": "Honda",
+        "model": "PCX 125",
+        "year": 2023,
+        "seats": 2,
+        "transmission": "automatic",
+        "fuel_type": "petrol",
+        "hourly_rate": 3.0,
+        "daily_rate": 18.0,
+        "rating": 4.6,
+        "review_count": 87,
+        "is_available": True,
+        "features": ["Storage Box", "USB Charger"],
+        "created_at": datetime.utcnow().isoformat()
+    },
+    {
+        "id": str(uuid.uuid4()),
+        "name": "Yamaha NMAX",
+        "name_translations": {"en": "Yamaha NMAX", "tr": "Yamaha NMAX", "ka": "იამაჰა NMAX", "ru": "Ямаха NMAX"},
+        "type": "scooter",
+        "image": "https://images.unsplash.com/photo-1571008887538-b36bb32f4571?w=400&h=300&fit=crop",
+        "brand": "Yamaha",
+        "model": "NMAX",
+        "year": 2023,
+        "seats": 2,
+        "transmission": "automatic",
+        "fuel_type": "petrol",
+        "hourly_rate": 3.5,
+        "daily_rate": 20.0,
+        "rating": 4.7,
+        "review_count": 64,
+        "is_available": True,
+        "features": ["ABS", "Storage Box", "LED Lights"],
+        "created_at": datetime.utcnow().isoformat()
+    },
+    {
+        "id": str(uuid.uuid4()),
+        "name": "Kawasaki Ninja 400",
+        "name_translations": {"en": "Kawasaki Ninja 400", "tr": "Kawasaki Ninja 400", "ka": "კავასაკი ნინძა 400", "ru": "Кавасаки Ниндзя 400"},
+        "type": "motorcycle",
+        "image": "https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?w=400&h=300&fit=crop",
+        "brand": "Kawasaki",
+        "model": "Ninja 400",
+        "year": 2023,
+        "seats": 2,
+        "transmission": "manual",
+        "fuel_type": "petrol",
+        "hourly_rate": 8.0,
+        "daily_rate": 50.0,
+        "rating": 4.8,
+        "review_count": 45,
+        "is_available": True,
+        "features": ["ABS", "Slipper Clutch", "LED Lights"],
+        "created_at": datetime.utcnow().isoformat()
+    },
+    {
+        "id": str(uuid.uuid4()),
+        "name": "Honda CB500F",
+        "name_translations": {"en": "Honda CB500F", "tr": "Honda CB500F", "ka": "ჰონდა CB500F", "ru": "Хонда CB500F"},
+        "type": "motorcycle",
+        "image": "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=400&h=300&fit=crop",
+        "brand": "Honda",
+        "model": "CB500F",
+        "year": 2023,
+        "seats": 2,
+        "transmission": "manual",
+        "fuel_type": "petrol",
+        "hourly_rate": 7.0,
+        "daily_rate": 45.0,
+        "rating": 4.6,
+        "review_count": 38,
+        "is_available": True,
+        "features": ["ABS", "Digital Display"],
+        "created_at": datetime.utcnow().isoformat()
+    }
+]
+
 async def seed_database():
     mongo_url = os.environ.get('MONGO_URL')
     db_name = os.environ.get('DB_NAME', 'motana')
@@ -134,6 +298,7 @@ async def seed_database():
     # Clear existing data
     await db.restaurants.delete_many({})
     await db.menu_items.delete_many({})
+    await db.vehicles.delete_many({})
     
     print("Seeding restaurants...")
     
@@ -152,11 +317,20 @@ async def seed_database():
                 "image": item["image"],
                 "category": "main",
                 "is_available": True,
-                "created_at": datetime.utcnow()
+                "created_at": datetime.utcnow().isoformat()
             }
             await db.menu_items.insert_one(menu_item)
     
     print(f"\nSeeded {len(restaurants_data)} restaurants with menu items!")
+    
+    print("\nSeeding vehicles...")
+    
+    for vehicle in vehicles_data:
+        await db.vehicles.insert_one(vehicle)
+        print(f"  Added: {vehicle['name']} ({vehicle['type']})")
+    
+    print(f"\nSeeded {len(vehicles_data)} vehicles!")
+    
     client.close()
 
 if __name__ == "__main__":
