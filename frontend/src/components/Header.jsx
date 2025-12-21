@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Search, User, ShoppingBag, ChevronDown, Menu, X, Globe, LogOut, Navigation, Loader2 } from 'lucide-react';
+import { MapPin, Search, User, ShoppingBag, ChevronDown, Menu, X, Globe, LogOut, Navigation, Loader2, Package } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
@@ -12,7 +12,7 @@ import { useLanguage, languages } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { locations } from '../data/mock';
 
-const Header = ({ onSearch, searchQuery, setSearchQuery, onLoginClick, onCartClick, onProfileClick, cartItemCount = 0 }) => {
+const Header = ({ onSearch, searchQuery, setSearchQuery, onLoginClick, onCartClick, onProfileClick, onOrdersClick, cartItemCount = 0 }) => {
   const { language, setLanguage, t } = useLanguage();
   const { user, isAuthenticated, logout } = useAuth();
   const [selectedLocation, setSelectedLocation] = useState(locations[0]);
