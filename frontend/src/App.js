@@ -43,6 +43,7 @@ function AppContent() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isProfileAddressesOpen, setIsProfileAddressesOpen] = useState(false);
+  const [isMyOrdersOpen, setIsMyOrdersOpen] = useState(false);
   
   // Data from API
   const [restaurants, setRestaurants] = useState([]);
