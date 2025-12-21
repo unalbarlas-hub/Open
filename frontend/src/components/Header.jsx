@@ -240,13 +240,13 @@ const Header = ({ onSearch, searchQuery, setSearchQuery, onLoginClick, onCartCli
                     <p className="font-semibold text-gray-900">{user?.name}</p>
                     <p className="text-sm text-gray-500 truncate">{user?.email}</p>
                   </div>
+                  <DropdownMenuItem className="cursor-pointer" onClick={onOrdersClick}>
+                    <Package className="w-4 h-4 mr-2" />
+                    {t('myOrders')}
+                  </DropdownMenuItem>
                   <DropdownMenuItem className="cursor-pointer" onClick={onProfileClick}>
                     <MapPin className="w-4 h-4 mr-2" />
                     {t('myAddresses')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="cursor-pointer">
-                    <ShoppingBag className="w-4 h-4 mr-2" />
-                    {t('myOrders')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
