@@ -36,7 +36,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Import and setup routes
-from routes import auth_routes, address_routes, restaurant_routes, cart_routes, order_routes, payment_routes
+from routes import auth_routes, address_routes, restaurant_routes, cart_routes, order_routes, payment_routes, vehicle_routes
 
 # Set database for each route module
 auth_routes.set_db(db)
@@ -45,6 +45,7 @@ restaurant_routes.set_db(db)
 cart_routes.set_db(db)
 order_routes.set_db(db)
 payment_routes.set_db(db)
+vehicle_routes.set_db(db)
 
 # Include routers
 app.include_router(auth_routes.router)
@@ -53,6 +54,7 @@ app.include_router(restaurant_routes.router)
 app.include_router(cart_routes.router)
 app.include_router(order_routes.router)
 app.include_router(payment_routes.router)
+app.include_router(vehicle_routes.router)
 
 # Health check endpoint
 @app.get("/api/")
