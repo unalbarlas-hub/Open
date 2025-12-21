@@ -417,6 +417,13 @@ export const cuisineFilters = [
   { id: 9, name: { en: "Desserts", tr: "Tatlı", ka: "დესერტი", ru: "Десерты" }, slug: "desserts" }
 ];
 
+export const vehicleFilters = [
+  { id: 1, name: { en: "All", tr: "Tümü", ka: "ყველა", ru: "Все" }, slug: "all" },
+  { id: 2, name: { en: "Cars", tr: "Arabalar", ka: "მანქანები", ru: "Автомобили" }, slug: "car", icon: "🚗" },
+  { id: 3, name: { en: "Motorcycles", tr: "Motosikletler", ka: "მოტოციკლები", ru: "Мотоциклы" }, slug: "motorcycle", icon: "🏍️" },
+  { id: 4, name: { en: "Scooters", tr: "Scooterlar", ka: "სკუტერები", ru: "Скутеры" }, slug: "scooter", icon: "🛵" }
+];
+
 // Restaurants from the provided list - Batumi, Georgia
 export const restaurants = [
   {
