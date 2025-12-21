@@ -118,7 +118,7 @@ async def add_to_cart(item_data: CartItemCreate, user_id: str = Depends(get_curr
 @router.put("/items/{item_id}")
 async def update_cart_item(item_id: str, quantity: int, user_id: str = Depends(get_current_user_id)):
     """Update cart item quantity"""
-    cart = await db.carts.find_one({"user_id": user_id})
+    cart = await db.carts.find_one({"user_id": user_id}, {"_id": 0})
     if not cart:
         raise HTTPException(status_code=404, detail="Cart not found")
     
@@ -144,11 +144,11 @@ async def update_cart_item(item_id: str, quantity: int, user_id: str = Depends(g
         {"$set": {
             "restaurant_id": cart["restaurant_id"],
             "items": cart["items"],
-            "updated_at": datetime.utcnow()
+            "updated_at": datetime.utcnow().isoformat()
         }}
     )
     
-    updated_cart = await db.carts.find_one({"user_id": user_id})
+    updated_cart = await db.carts.find_one({"user_id": user_id}, {"_id": 0})
     return await calculate_cart_totals(updated_cart)
 
 @router.delete("/items/{item_id}")
