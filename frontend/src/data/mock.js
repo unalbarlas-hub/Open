@@ -170,11 +170,11 @@ export const translations = {
 
 export const categories = [
   { id: 1, name: { en: "Restaurants", tr: "Restoranlar", ka: "რესტორნები", ru: "Рестораны" }, icon: "🍽️", slug: "restaurants", color: "#00A082" },
-  { id: 2, name: { en: "Groceries", tr: "Market", ka: "სუპერმარკეტი", ru: "Продукты" }, icon: "🛒", slug: "groceries", color: "#FFC244" },
-  { id: 3, name: { en: "Pharmacy", tr: "Eczane", ka: "აფთიაქი", ru: "Аптека" }, icon: "💊", slug: "pharmacy", color: "#FF6B6B" },
-  { id: 4, name: { en: "Shops", tr: "Mağazalar", ka: "მაღაზიები", ru: "Магазины" }, icon: "🛍️", slug: "shops", color: "#9B59B6" },
-  { id: 5, name: { en: "Courier", tr: "Kurye", ka: "კურიერი", ru: "Курьер" }, icon: "📦", slug: "courier", color: "#3498DB" },
-  { id: 6, name: { en: "Flowers", tr: "Çiçek", ka: "ყვავილები", ru: "Цветы" }, icon: "💐", slug: "flowers", color: "#FF69B4" }
+  { id: 2, name: { en: "Car Rental", tr: "Araç Kiralama", ka: "მანქანის გაქირავება", ru: "Аренда авто" }, icon: "🚗", slug: "vehicles", color: "#3498DB" },
+  { id: 3, name: { en: "Groceries", tr: "Market", ka: "სუპერმარკეტი", ru: "Продукты" }, icon: "🛒", slug: "groceries", color: "#FFC244" },
+  { id: 4, name: { en: "Pharmacy", tr: "Eczane", ka: "აფთიაქი", ru: "Аптека" }, icon: "💊", slug: "pharmacy", color: "#FF6B6B" },
+  { id: 5, name: { en: "Shops", tr: "Mağazalar", ka: "მაღაზიები", ru: "Магазины" }, icon: "🛍️", slug: "shops", color: "#9B59B6" },
+  { id: 6, name: { en: "Courier", tr: "Kurye", ka: "კურიერი", ru: "Курьер" }, icon: "📦", slug: "courier", color: "#3498DB" }
 ];
 
 export const cuisineFilters = [
