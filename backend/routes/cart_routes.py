@@ -164,7 +164,7 @@ async def clear_cart(user_id: str = Depends(get_current_user_id)):
         {"$set": {
             "restaurant_id": None,
             "items": [],
-            "updated_at": datetime.utcnow()
+            "updated_at": datetime.utcnow().isoformat()
         }}
     )
     return {"message": "Cart cleared"}
