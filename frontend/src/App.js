@@ -353,6 +353,11 @@ function AppContent() {
         onClose={() => setIsCheckoutOpen(false)}
         onSuccess={handleOrderSuccess}
       />
+
+      <ProfileAddresses
+        isOpen={isProfileAddressesOpen}
+        onClose={() => setIsProfileAddressesOpen(false)}
+      />
     </div>
   );
 }
