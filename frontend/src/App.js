@@ -212,6 +212,10 @@ function AppContent() {
   const handleOrderSuccess = () => {
     setIsCheckoutOpen(false);
     fetchCart();
+    // Show confirmation notification
+    showOrderUpdate('confirmed', 'Restaurant');
+    // Open My Orders to track
+    setTimeout(() => setIsMyOrdersOpen(true), 1500);
   };
 
   const handleProfileClick = () => {
@@ -220,6 +224,14 @@ function AppContent() {
       return;
     }
     setIsProfileAddressesOpen(true);
+  };
+
+  const handleOrdersClick = () => {
+    if (!isAuthenticated) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+    setIsMyOrdersOpen(true);
   };
 
   const getTitle = () => {
