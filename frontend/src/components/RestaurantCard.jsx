@@ -9,13 +9,20 @@ const RestaurantCard = ({ restaurant, onClick }) => {
 
   const getCuisine = () => {
     if (typeof restaurant.cuisine === 'string') return restaurant.cuisine;
-    return restaurant.cuisine[language] || restaurant.cuisine['en'] || '';
+    return restaurant.cuisine?.[language] || restaurant.cuisine?.['en'] || '';
   };
 
   const getName = () => {
-    if (language === 'ka' && restaurant.nameKa) return restaurant.nameKa;
+    if (language === 'ka' && (restaurant.nameKa || restaurant.name_ka)) return restaurant.nameKa || restaurant.name_ka;
     return restaurant.name;
   };
+
+  // Handle both camelCase (mock) and snake_case (API) field names
+  const reviewCount = restaurant.reviewCount || restaurant.review_count || 0;
+  const deliveryFee = restaurant.deliveryFee ?? restaurant.delivery_fee ?? 0;
+  const deliveryTime = restaurant.deliveryTime || restaurant.delivery_time || '';
+  const isPremium = restaurant.isPremium || restaurant.is_premium || false;
+  const isNew = restaurant.isNew || restaurant.is_new || false;
 
   return (
     <div
@@ -38,7 +45,7 @@ const RestaurantCard = ({ restaurant, onClick }) => {
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
 
         {/* Premium badge */}
-        {restaurant.isPremium && (
+        {isPremium && (
           <div className="absolute top-3 left-3">
             <Badge className="bg-[#FFC244] hover:bg-[#FFC244] text-[#1D1D1D] font-semibold px-2 py-1 rounded-lg gap-1">
               <Crown className="w-3 h-3" />
@@ -58,7 +65,7 @@ const RestaurantCard = ({ restaurant, onClick }) => {
         )}
 
         {/* New badge */}
-        {restaurant.isNew && (
+        {isNew && (
           <div className="absolute bottom-3 left-3">
             <Badge className="bg-[#9B59B6] hover:bg-[#9B59B6] text-white font-semibold px-2.5 py-1 rounded-lg">
               {t('new')}
@@ -70,7 +77,7 @@ const RestaurantCard = ({ restaurant, onClick }) => {
         <div className="absolute bottom-3 right-3">
           <div className="flex items-center gap-1 bg-white/95 backdrop-blur-sm px-2 py-1 rounded-lg">
             <Clock className="w-3.5 h-3.5 text-gray-600" />
-            <span className="text-xs font-semibold text-gray-700">{restaurant.deliveryTime} {t('min')}</span>
+            <span className="text-xs font-semibold text-gray-700">{deliveryTime} {t('min')}</span>
           </div>
         </div>
       </div>
@@ -91,14 +98,14 @@ const RestaurantCard = ({ restaurant, onClick }) => {
 
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-600">
-            {restaurant.deliveryFee === 0 ? (
+            {deliveryFee === 0 ? (
               <span className="text-[#00A082] font-medium">{t('freeDelivery')}</span>
             ) : (
-              `€${restaurant.deliveryFee} ${t('delivery')}`
+              `€${deliveryFee} ${t('delivery')}`
             )}
           </span>
           <span className="text-gray-400 text-xs">
-            ({restaurant.reviewCount.toLocaleString()} {t('reviews')})
+            ({reviewCount.toLocaleString()} {t('reviews')})
           </span>
         </div>
       </div>
