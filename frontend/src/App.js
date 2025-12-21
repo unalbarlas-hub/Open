@@ -210,6 +210,14 @@ function AppContent() {
     fetchCart();
   };
 
+  const handleProfileClick = () => {
+    if (!isAuthenticated) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+    setIsProfileAddressesOpen(true);
+  };
+
   const getTitle = () => {
     if (selectedCategory === 'vehicles') {
       if (selectedVehicleType === 'all') {
@@ -234,6 +242,7 @@ function AppContent() {
         setSearchQuery={setSearchQuery}
         onLoginClick={() => setIsLoginModalOpen(true)}
         onCartClick={handleCartClick}
+        onProfileClick={handleProfileClick}
         cartItemCount={itemCount}
       />
 
