@@ -209,16 +209,13 @@ const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
         stripe_payment_intent_id: stripePaymentIntentId,
       };
       
-      await api.post('/api/orders', orderData);
+      const response = await api.post('/api/orders', orderData);
       setOrderPlaced(true);
+      setPlacedOrderId(response.data.id);
       
       // Clear cart after successful order
-      setTimeout(() => {
-        clearCart();
-        onSuccess?.();
-        onClose();
-        setOrderPlaced(false);
-      }, 2000);
+      clearCart();
+      
     } catch (error) {
       console.error('Failed to place order:', error);
       setPaymentError(error.response?.data?.detail || 'Failed to place order');
@@ -235,6 +232,36 @@ const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
     setPaymentError(error);
   };
 
+  // Fetch order status for tracking
+  const [placedOrderId, setPlacedOrderId] = useState(null);
+  const [orderStatus, setOrderStatus] = useState(null);
+  
+  useEffect(() => {
+    let interval;
+    if (orderPlaced && placedOrderId) {
+      const fetchOrderStatus = async () => {
+        try {
+          const response = await api.get(`/api/orders/${placedOrderId}`);
+          setOrderStatus(response.data);
+        } catch (error) {
+          console.error('Failed to fetch order status:', error);
+        }
+      };
+      
+      fetchOrderStatus();
+      interval = setInterval(fetchOrderStatus, 5000); // Poll every 5 seconds
+    }
+    
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [orderPlaced, placedOrderId]);
+
+  const getStatusStep = (status) => {
+    const steps = ['pending', 'confirmed', 'preparing', 'ready_for_pickup', 'on_the_way', 'delivered'];
+    return steps.indexOf(status);
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -242,16 +269,108 @@ const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={onClose}
+        onClick={orderPlaced ? undefined : onClose}
       />
       
       {/* Modal */}
       <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
         {orderPlaced ? (
-          <div className="p-12 text-center">
-            <CheckCircle className="w-20 h-20 text-green-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('orderSuccess')}</h2>
-            <p className="text-gray-500">Redirecting...</p>
+          <div className="p-6">
+            {/* Order Success & Tracking */}
+            <div className="text-center mb-6">
+              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-12 h-12 text-green-500" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('orderSuccess')}</h2>
+              <p className="text-gray-500">Order #{placedOrderId?.slice(-6)}</p>
+            </div>
+
+            {/* Order Tracking */}
+            <div className="bg-gray-50 rounded-xl p-4 mb-6">
+              <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <Clock className="w-5 h-5 text-[#00A082]" />
+                Order Status
+              </h3>
+              
+              <div className="space-y-3">
+                {[
+                  { key: 'pending', label: 'Order Received', icon: '📝' },
+                  { key: 'confirmed', label: 'Restaurant Confirmed', icon: '✅' },
+                  { key: 'preparing', label: 'Preparing Your Food', icon: '👨‍🍳' },
+                  { key: 'ready_for_pickup', label: 'Ready for Pickup', icon: '📦' },
+                  { key: 'on_the_way', label: 'On The Way', icon: '🚗' },
+                  { key: 'delivered', label: 'Delivered', icon: '🎉' },
+                ].map((step, index) => {
+                  const currentStep = getStatusStep(orderStatus?.status || 'pending');
+                  const stepIndex = getStatusStep(step.key);
+                  const isActive = stepIndex <= currentStep;
+                  const isCurrent = stepIndex === currentStep;
+                  
+                  return (
+                    <div key={step.key} className="flex items-center gap-3">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm ${
+                        isActive 
+                          ? isCurrent 
+                            ? 'bg-[#00A082] text-white animate-pulse' 
+                            : 'bg-green-100 text-green-600'
+                          : 'bg-gray-200 text-gray-400'
+                      }`}>
+                        {step.icon}
+                      </div>
+                      <span className={`flex-1 ${
+                        isActive ? 'text-gray-900 font-medium' : 'text-gray-400'
+                      }`}>
+                        {step.label}
+                      </span>
+                      {isCurrent && (
+                        <Loader2 className="w-4 h-4 animate-spin text-[#00A082]" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Order Details */}
+            {orderStatus && (
+              <div className="bg-gray-50 rounded-xl p-4 mb-6">
+                <h3 className="font-bold text-gray-900 mb-3">Order Details</h3>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Restaurant</span>
+                    <span className="font-medium">{orderStatus.restaurant?.name || 'Restaurant'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Payment</span>
+                    <span className="font-medium">{orderStatus.payment_method === 'cash' ? '💵 Cash' : '💳 Card'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Total</span>
+                    <span className="font-bold text-[#00A082]">₾{orderStatus.total?.toFixed(2)}</span>
+                  </div>
+                  {orderStatus.courier && (
+                    <div className="flex justify-between pt-2 border-t">
+                      <span className="text-gray-500">Courier</span>
+                      <span className="font-medium">{orderStatus.courier.name}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Close Button */}
+            <button
+              onClick={() => {
+                onSuccess?.();
+                onClose();
+                setOrderPlaced(false);
+                setPlacedOrderId(null);
+                setOrderStatus(null);
+              }}
+              className="w-full bg-[#00A082] hover:bg-[#008c6f] text-white py-3 rounded-xl font-semibold transition-colors"
+            >
+              {orderStatus?.status === 'delivered' ? 'Done' : 'Close & Continue Shopping'}
+            </button>
           </div>
         ) : (
           <>
