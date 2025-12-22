@@ -195,7 +195,7 @@ const VehicleModal = ({ vehicle, isOpen, onClose, onRent }) => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">{t('total')}</p>
-              <p className="text-2xl font-bold text-[#00A082]">€{calculateTotal()}</p>
+              <p className="text-2xl font-bold text-[#00A082]">₾{calculateTotal()}</p>
             </div>
             <Button
               onClick={handleRent}
