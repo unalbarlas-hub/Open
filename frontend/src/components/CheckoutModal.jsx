@@ -1,9 +1,111 @@
 import React, { useState, useEffect } from 'react';
 import { X, MapPin, CreditCard, Banknote, Plus, Loader2, CheckCircle } from 'lucide-react';
+import { loadStripe } from '@stripe/stripe-js';
+import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { Button } from './ui/button';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+
+const API_URL = process.env.REACT_APP_BACKEND_URL;
+
+// Stripe card element options
+const CARD_ELEMENT_OPTIONS = {
+  style: {
+    base: {
+      color: '#32325d',
+      fontFamily: '"Inter", sans-serif',
+      fontSmoothing: 'antialiased',
+      fontSize: '16px',
+      '::placeholder': {
+        color: '#aab7c4'
+      }
+    },
+    invalid: {
+      color: '#fa755a',
+      iconColor: '#fa755a'
+    }
+  }
+};
+
+// Stripe Payment Form Component
+const StripePaymentForm = ({ onSuccess, onError, amount, disabled }) => {
+  const stripe = useStripe();
+  const elements = useElements();
+  const { api } = useAuth();
+  const [processing, setProcessing] = useState(false);
+  const [cardError, setCardError] = useState('');
+
+  const handleSubmit = async () => {
+    if (!stripe || !elements) {
+      return { success: false, error: 'Stripe not loaded' };
+    }
+
+    setProcessing(true);
+    setCardError('');
+
+    try {
+      // Create payment intent on backend
+      const { data } = await api.post('/api/payments/create-intent', {
+        amount: amount,
+        currency: 'GEL'
+      });
+
+      // Confirm card payment
+      const { error, paymentIntent } = await stripe.confirmCardPayment(
+        data.client_secret,
+        {
+          payment_method: {
+            card: elements.getElement(CardElement),
+          }
+        }
+      );
+
+      if (error) {
+        setCardError(error.message);
+        onError(error.message);
+        return { success: false, error: error.message };
+      }
+
+      if (paymentIntent.status === 'succeeded') {
+        onSuccess(paymentIntent.id);
+        return { success: true, paymentIntentId: paymentIntent.id };
+      }
+
+      return { success: false, error: 'Payment failed' };
+    } catch (err) {
+      const errorMessage = err.response?.data?.detail || 'Payment failed';
+      setCardError(errorMessage);
+      onError(errorMessage);
+      return { success: false, error: errorMessage };
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="p-4 border border-gray-200 rounded-xl bg-white">
+        <CardElement options={CARD_ELEMENT_OPTIONS} />
+      </div>
+      {cardError && (
+        <p className="text-red-500 text-sm">{cardError}</p>
+      )}
+      <Button
+        type="button"
+        onClick={handleSubmit}
+        disabled={!stripe || processing || disabled}
+        className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold"
+      >
+        {processing ? (
+          <Loader2 className="w-5 h-5 animate-spin mx-auto" />
+        ) : (
+          `Pay ₾${amount?.toFixed(2)}`
+        )}
+      </Button>
+    </div>
+  );
+};
 
 const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
   const { t } = useLanguage();
@@ -16,6 +118,9 @@ const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
   const [addressLoading, setAddressLoading] = useState(true);
   const [showAddAddress, setShowAddAddress] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [stripePromise, setStripePromise] = useState(null);
+  const [stripeConfigured, setStripeConfigured] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
   const [newAddress, setNewAddress] = useState({
     label: 'home',
     full_address: '',
@@ -30,8 +135,21 @@ const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
   useEffect(() => {
     if (isOpen) {
       fetchAddresses();
+      fetchStripeConfig();
     }
   }, [isOpen]);
+
+  const fetchStripeConfig = async () => {
+    try {
+      const response = await api.get('/api/payments/config');
+      if (response.data.public_key && response.data.is_configured) {
+        setStripePromise(loadStripe(response.data.public_key));
+        setStripeConfigured(true);
+      }
+    } catch (error) {
+      console.log('Stripe not configured');
+    }
+  };
 
   const fetchAddresses = async () => {
     try {
@@ -77,16 +195,18 @@ const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
     }
   };
 
-  const handlePlaceOrder = async () => {
+  const handlePlaceOrder = async (stripePaymentIntentId = null) => {
     if (!selectedAddress) return;
     
     try {
       setLoading(true);
+      setPaymentError('');
+      
       const orderData = {
         address_id: selectedAddress,
         payment_method: paymentMethod,
         special_instructions: null,
-        stripe_payment_intent_id: null,
+        stripe_payment_intent_id: stripePaymentIntentId,
       };
       
       await api.post('/api/orders', orderData);
@@ -101,10 +221,18 @@ const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
       }, 2000);
     } catch (error) {
       console.error('Failed to place order:', error);
-      alert(error.response?.data?.detail || 'Failed to place order');
+      setPaymentError(error.response?.data?.detail || 'Failed to place order');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleStripeSuccess = (paymentIntentId) => {
+    handlePlaceOrder(paymentIntentId);
+  };
+
+  const handleStripeError = (error) => {
+    setPaymentError(error);
   };
 
   if (!isOpen) return null;
@@ -140,6 +268,12 @@ const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
 
             {/* Content */}
             <div className="p-4 space-y-6">
+              {paymentError && (
+                <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm">
+                  {paymentError}
+                </div>
+              )}
+
               {/* Address Section */}
               <div>
                 <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
@@ -306,6 +440,26 @@ const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
                 </div>
               </div>
 
+              {/* Stripe Card Input */}
+              {paymentMethod === 'stripe' && stripeConfigured && stripePromise && (
+                <div className="mt-4">
+                  <Elements stripe={stripePromise}>
+                    <StripePaymentForm
+                      amount={cart?.total}
+                      onSuccess={handleStripeSuccess}
+                      onError={handleStripeError}
+                      disabled={!selectedAddress}
+                    />
+                  </Elements>
+                </div>
+              )}
+
+              {paymentMethod === 'stripe' && !stripeConfigured && (
+                <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-xl text-yellow-700 text-sm">
+                  Stripe is not configured. Please use cash on delivery.
+                </div>
+              )}
+
               {/* Order Summary */}
               {cart && (
                 <div className="bg-gray-50 rounded-xl p-4">
@@ -313,37 +467,39 @@ const CheckoutModal = ({ isOpen, onClose, onSuccess }) => {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-gray-600">{t('subtotal')}</span>
-                      <span>€{cart.subtotal?.toFixed(2)}</span>
+                      <span>₾{cart.subtotal?.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">{t('deliveryFee')}</span>
-                      <span>{cart.delivery_fee === 0 ? 'Free' : `€${cart.delivery_fee?.toFixed(2)}`}</span>
+                      <span>{cart.delivery_fee === 0 ? 'Free' : `₾${cart.delivery_fee?.toFixed(2)}`}</span>
                     </div>
                     <div className="flex justify-between text-lg font-bold pt-2 border-t">
                       <span>{t('total')}</span>
-                      <span className="text-[#00A082]">€{cart.total?.toFixed(2)}</span>
+                      <span className="text-[#00A082]">₾{cart.total?.toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Footer */}
-            <div className="p-4 border-t">
-              <Button
-                onClick={handlePlaceOrder}
-                disabled={loading || !selectedAddress}
-                className="w-full bg-[#00A082] hover:bg-[#008c6f] text-white py-3 rounded-xl font-semibold"
-              >
-                {loading ? (
-                  <Loader2 className="w-5 h-5 animate-spin mx-auto" />
-                ) : (
-                  <>
-                    {t('placeOrder')} • €{cart?.total?.toFixed(2)}
-                  </>
-                )}
-              </Button>
-            </div>
+            {/* Footer - Only show for cash payment */}
+            {paymentMethod === 'cash' && (
+              <div className="p-4 border-t">
+                <Button
+                  onClick={() => handlePlaceOrder()}
+                  disabled={loading || !selectedAddress}
+                  className="w-full bg-[#00A082] hover:bg-[#008c6f] text-white py-3 rounded-xl font-semibold"
+                >
+                  {loading ? (
+                    <Loader2 className="w-5 h-5 animate-spin mx-auto" />
+                  ) : (
+                    <>
+                      {t('placeOrder')} • ₾{cart?.total?.toFixed(2)}
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
           </>
         )}
       </div>
