@@ -648,9 +648,10 @@ export const footerLinks = {
     { name: { en: "Blog", tr: "Blog", ka: "ბლოგი", ru: "Блог" }, url: "#" }
   ],
   partner: [
-    { name: { en: "Become a rider", tr: "Kurye Ol", ka: "გახდი კურიერი", ru: "Стать курьером" }, url: "#" },
-    { name: { en: "Become a partner", tr: "Partner Ol", ka: "გახდი პარტნიორი", ru: "Стать партнером" }, url: "#" },
-    { name: { en: "Courier", tr: "Kurye", ka: "კურიერი", ru: "Курьер" }, url: "#" }
+    { name: { en: "Become a Courier", tr: "Kurye Ol", ka: "გახდი კურიერი", ru: "Стать курьером" }, url: "/courier" },
+    { name: { en: "Restaurant Partner", tr: "Restaurant Partner", ka: "რესტორანი პარტნიორი", ru: "Партнер ресторана" }, url: "/restaurant" },
+    { name: { en: "Courier Login", tr: "Kurye Girişi", ka: "კურიერის შესვლა", ru: "Вход курьера" }, url: "/courier" },
+    { name: { en: "Restaurant Login", tr: "Restaurant Girişi", ka: "რესტორნის შესვლა", ru: "Вход ресторана" }, url: "/restaurant" }
   ],
   links: [
     { name: { en: "Help Center", tr: "Yardım Merkezi", ka: "დახმარების ცენტრი", ru: "Центр помощи" }, url: "#" },
