@@ -4,7 +4,8 @@ import {
   Store, Package, Clock, DollarSign, Star, Settings, 
   CheckCircle, XCircle, ChefHat, LogOut, Loader2, 
   Plus, Trash2, Edit2, Save, X, User, Menu as MenuIcon,
-  Bell, BarChart3, TrendingUp, Users, Truck, Image
+  Bell, BarChart3, TrendingUp, Users, Truck, Image,
+  Phone, MapPin, Calendar, PieChart
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -15,12 +16,15 @@ const RestaurantPage = () => {
   const [admin, setAdmin] = useState(null);
   const [restaurant, setRestaurant] = useState(null);
   const [stats, setStats] = useState(null);
+  const [reports, setReports] = useState(null);
   const [orders, setOrders] = useState([]);
   const [pendingOrders, setPendingOrders] = useState([]);
   const [menuItems, setMenuItems] = useState([]);
+  const [availableCouriers, setAvailableCouriers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('orders');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedOrderForCourier, setSelectedOrderForCourier] = useState(null);
   
   // Login state
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
@@ -28,14 +32,20 @@ const RestaurantPage = () => {
   const [loginLoading, setLoginLoading] = useState(false);
 
   // Menu editing
-  const [editingItem, setEditingItem] = useState(null);
   const [showAddItem, setShowAddItem] = useState(false);
+  const [showExtrasModal, setShowExtrasModal] = useState(false);
+  const [selectedItemForExtras, setSelectedItemForExtras] = useState(null);
   const [newItem, setNewItem] = useState({
     name: { en: '', tr: '', ka: '', ru: '' },
     description: '',
     price: '',
     image: '',
     category: 'main'
+  });
+  const [newExtra, setNewExtra] = useState({
+    name: '',
+    price: 0,
+    category: 'sauce'
   });
 
   // Create API instance
@@ -86,11 +96,46 @@ const RestaurantPage = () => {
       setPendingOrders(pendingRes.data);
       setMenuItems(menuRes.data);
       setIsAuthenticated(true);
+      
+      // Fetch reports
+      if (adminRes.data.restaurant?.id) {
+        fetchReports(adminRes.data.restaurant.id);
+        fetchAvailableCouriers();
+      }
     } catch (error) {
       console.error('Failed to fetch admin data:', error);
       localStorage.removeItem('restaurant_admin_token');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchReports = async (restaurantId) => {
+    try {
+      const [overviewRes, popularRes, hourlyRes, ratingsRes] = await Promise.all([
+        api.get(`/api/restaurant-admin/reports/overview?restaurant_id=${restaurantId}&days=30`),
+        api.get(`/api/restaurant-admin/reports/popular-items?restaurant_id=${restaurantId}`),
+        api.get(`/api/restaurant-admin/reports/hourly-orders?restaurant_id=${restaurantId}`),
+        api.get(`/api/restaurant-admin/reports/ratings?restaurant_id=${restaurantId}`)
+      ]);
+      
+      setReports({
+        overview: overviewRes.data,
+        popularItems: popularRes.data,
+        hourlyOrders: hourlyRes.data,
+        ratings: ratingsRes.data
+      });
+    } catch (error) {
+      console.error('Failed to fetch reports:', error);
+    }
+  };
+
+  const fetchAvailableCouriers = async () => {
+    try {
+      const response = await api.get('/api/restaurant-admin/couriers/available');
+      setAvailableCouriers(response.data);
+    } catch (error) {
+      console.error('Failed to fetch couriers:', error);
     }
   };
 
@@ -140,6 +185,17 @@ const RestaurantPage = () => {
     }
   };
 
+  const assignCourier = async (orderId, courierId) => {
+    try {
+      await api.post(`/api/restaurant-admin/orders/${orderId}/assign-courier?courier_id=${courierId}`);
+      setSelectedOrderForCourier(null);
+      fetchAdminData();
+      fetchAvailableCouriers();
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Failed to assign courier');
+    }
+  };
+
   const handleAddMenuItem = async () => {
     try {
       await api.post('/api/restaurant-admin/menu', null, {
@@ -156,18 +212,6 @@ const RestaurantPage = () => {
       fetchAdminData();
     } catch (error) {
       alert(error.response?.data?.detail || 'Failed to add item');
-    }
-  };
-
-  const handleUpdateMenuItem = async (itemId, data) => {
-    try {
-      await api.put(`/api/restaurant-admin/menu/${itemId}`, null, {
-        params: data
-      });
-      setEditingItem(null);
-      fetchAdminData();
-    } catch (error) {
-      alert(error.response?.data?.detail || 'Failed to update item');
     }
   };
 
@@ -192,10 +236,26 @@ const RestaurantPage = () => {
     }
   };
 
+  const handleAddExtra = async () => {
+    try {
+      await api.post('/api/menu-extras/', {
+        restaurant_id: restaurant.id,
+        menu_item_id: selectedItemForExtras?.id || null,
+        name: newExtra.name,
+        price: parseFloat(newExtra.price) || 0,
+        category: newExtra.category
+      });
+      setNewExtra({ name: '', price: 0, category: 'sauce' });
+      alert('Extra added successfully!');
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Failed to add extra');
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <Loader2 className="w-12 h-12 animate-spin text-[#00A082]" />
+        <Loader2 className="w-12 h-12 animate-spin text-orange-500" />
       </div>
     );
   }
@@ -335,6 +395,24 @@ const RestaurantPage = () => {
             Menu
           </button>
           <button
+            onClick={() => setActiveTab('reports')}
+            className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
+              activeTab === 'reports' ? 'bg-orange-500 text-white' : 'hover:bg-gray-100'
+            }`}
+          >
+            <BarChart3 className="w-5 h-5" />
+            Reports
+          </button>
+          <button
+            onClick={() => setActiveTab('couriers')}
+            className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
+              activeTab === 'couriers' ? 'bg-orange-500 text-white' : 'hover:bg-gray-100'
+            }`}
+          >
+            <Truck className="w-5 h-5" />
+            Couriers
+          </button>
+          <button
             onClick={() => setActiveTab('settings')}
             className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'settings' ? 'bg-orange-500 text-white' : 'hover:bg-gray-100'
@@ -368,6 +446,8 @@ const RestaurantPage = () => {
             <h1 className="font-bold text-lg">
               {activeTab === 'orders' && 'Orders'}
               {activeTab === 'menu' && 'Menu Management'}
+              {activeTab === 'reports' && 'Reports & Analytics'}
+              {activeTab === 'couriers' && 'Courier Management'}
               {activeTab === 'settings' && 'Restaurant Settings'}
             </h1>
           </div>
@@ -393,7 +473,7 @@ const RestaurantPage = () => {
                   <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {pendingOrders.map(order => (
                       <div key={order.id} className="bg-white rounded-xl shadow-sm p-4 border-l-4 border-orange-500">
-                        <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center justify-between mb-2">
                           <span className="font-bold">#{order.id.slice(-6)}</span>
                           <span className="text-orange-600 font-bold">₾{order.total?.toFixed(2)}</span>
                         </div>
@@ -402,7 +482,7 @@ const RestaurantPage = () => {
                         <div className="space-y-1 mb-3">
                           {order.items?.map((item, idx) => (
                             <div key={idx} className="flex justify-between text-sm">
-                              <span>{item.quantity}x {item.name}</span>
+                              <span>{item.quantity}x {typeof item.name === 'object' ? item.name.en : item.name}</span>
                               <span>₾{(item.price * item.quantity).toFixed(2)}</span>
                             </div>
                           ))}
@@ -453,6 +533,7 @@ const RestaurantPage = () => {
                       <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Items</th>
                       <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Total</th>
                       <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Status</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Courier</th>
                       <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Actions</th>
                     </tr>
                   </thead>
@@ -461,7 +542,7 @@ const RestaurantPage = () => {
                       <tr key={order.id} className="hover:bg-gray-50">
                         <td className="px-4 py-3 font-medium">#{order.id.slice(-6)}</td>
                         <td className="px-4 py-3 text-sm text-gray-600">
-                          {order.items?.map(i => `${i.quantity}x ${i.name}`).join(', ').substring(0, 40)}...
+                          {order.items?.map(i => `${i.quantity}x ${typeof i.name === 'object' ? i.name.en : i.name}`).join(', ').substring(0, 30)}...
                         </td>
                         <td className="px-4 py-3 font-medium">₾{order.total?.toFixed(2)}</td>
                         <td className="px-4 py-3">
@@ -469,11 +550,22 @@ const RestaurantPage = () => {
                             order.status === 'delivered' ? 'bg-green-100 text-green-700' :
                             order.status === 'cancelled' ? 'bg-red-100 text-red-700' :
                             order.status === 'preparing' ? 'bg-yellow-100 text-yellow-700' :
-                            order.status === 'confirmed' ? 'bg-blue-100 text-blue-700' :
+                            order.status === 'on_the_way' ? 'bg-blue-100 text-blue-700' :
+                            order.status === 'confirmed' ? 'bg-purple-100 text-purple-700' :
                             'bg-gray-100 text-gray-700'
                           }`}>
                             {order.status}
                           </span>
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          {order.courier_name || (
+                            <button
+                              onClick={() => setSelectedOrderForCourier(order)}
+                              className="text-orange-600 hover:underline"
+                            >
+                              Assign
+                            </button>
+                          )}
                         </td>
                         <td className="px-4 py-3">
                           {order.status === 'confirmed' && (
@@ -501,32 +593,235 @@ const RestaurantPage = () => {
             </div>
           )}
 
+          {/* Reports Tab */}
+          {activeTab === 'reports' && reports && (
+            <div className="space-y-6">
+              {/* Overview Cards */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="bg-white rounded-xl p-4 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-green-100 rounded-lg">
+                      <DollarSign className="w-6 h-6 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Revenue (30d)</p>
+                      <p className="text-xl font-bold">₾{reports.overview?.total_revenue?.toFixed(2)}</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-white rounded-xl p-4 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-blue-100 rounded-lg">
+                      <Package className="w-6 h-6 text-blue-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Total Orders</p>
+                      <p className="text-xl font-bold">{reports.overview?.total_orders}</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-white rounded-xl p-4 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-purple-100 rounded-lg">
+                      <TrendingUp className="w-6 h-6 text-purple-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Avg Order</p>
+                      <p className="text-xl font-bold">₾{reports.overview?.avg_order_value?.toFixed(2)}</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-white rounded-xl p-4 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-yellow-100 rounded-lg">
+                      <Star className="w-6 h-6 text-yellow-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Rating</p>
+                      <p className="text-xl font-bold">{reports.ratings?.average_rating || 0}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Popular Items */}
+              <div className="bg-white rounded-xl p-6 shadow-sm">
+                <h3 className="font-bold text-lg mb-4">Popular Items</h3>
+                <div className="space-y-3">
+                  {reports.popularItems?.popular_items?.map((item, idx) => (
+                    <div key={idx} className="flex items-center justify-between py-2 border-b last:border-0">
+                      <div className="flex items-center gap-3">
+                        <span className="w-6 h-6 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center text-sm font-bold">
+                          {idx + 1}
+                        </span>
+                        <span className="font-medium">{typeof item.name === 'object' ? item.name.en : item.name}</span>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold">₾{item.total_revenue?.toFixed(2)}</p>
+                        <p className="text-sm text-gray-500">{item.total_quantity} sold</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Completion Rate */}
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-white rounded-xl p-6 shadow-sm">
+                  <h3 className="font-bold text-lg mb-4">Order Status</h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Completed</span>
+                      <span className="font-bold text-green-600">{reports.overview?.completed_orders}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Cancelled</span>
+                      <span className="font-bold text-red-600">{reports.overview?.cancelled_orders}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Pending</span>
+                      <span className="font-bold text-yellow-600">{reports.overview?.pending_orders}</span>
+                    </div>
+                    <div className="pt-3 border-t">
+                      <div className="flex justify-between">
+                        <span className="font-medium">Completion Rate</span>
+                        <span className="font-bold text-green-600">{reports.overview?.completion_rate}%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl p-6 shadow-sm">
+                  <h3 className="font-bold text-lg mb-4">Rating Distribution</h3>
+                  <div className="space-y-2">
+                    {[5, 4, 3, 2, 1].map(star => (
+                      <div key={star} className="flex items-center gap-3">
+                        <span className="w-8 text-sm">{star}★</span>
+                        <div className="flex-1 bg-gray-200 rounded-full h-2">
+                          <div 
+                            className="bg-yellow-400 h-2 rounded-full"
+                            style={{ 
+                              width: `${reports.ratings?.total_ratings > 0 
+                                ? (reports.ratings?.rating_distribution?.[star] / reports.ratings?.total_ratings * 100) 
+                                : 0}%` 
+                            }}
+                          />
+                        </div>
+                        <span className="w-8 text-sm text-gray-500">
+                          {reports.ratings?.rating_distribution?.[star] || 0}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Peak Hours */}
+              <div className="bg-white rounded-xl p-6 shadow-sm">
+                <h3 className="font-bold text-lg mb-4">Peak Hours (Last 7 days)</h3>
+                <p className="text-sm text-gray-500 mb-4">
+                  Your busiest hour: <span className="font-bold text-orange-600">{reports.hourlyOrders?.peak_hour}:00</span>
+                </p>
+                <div className="flex items-end gap-1 h-32">
+                  {Object.entries(reports.hourlyOrders?.hourly_distribution || {}).map(([hour, count]) => (
+                    <div 
+                      key={hour}
+                      className="flex-1 bg-orange-200 rounded-t hover:bg-orange-300 transition-colors relative group"
+                      style={{ height: `${Math.max(5, count * 10)}%` }}
+                    >
+                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                        {hour}:00 - {count}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Couriers Tab */}
+          {activeTab === 'couriers' && (
+            <div className="space-y-6">
+              <div className="bg-white rounded-xl p-6 shadow-sm">
+                <h3 className="font-bold text-lg mb-4">Available Couriers</h3>
+                {availableCouriers.length === 0 ? (
+                  <p className="text-gray-500 text-center py-8">No couriers online at the moment</p>
+                ) : (
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {availableCouriers.map(courier => (
+                      <div key={courier.id} className="border rounded-xl p-4">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                            <User className="w-6 h-6 text-green-600" />
+                          </div>
+                          <div>
+                            <h4 className="font-bold">{courier.name}</h4>
+                            <p className="text-sm text-gray-500">{courier.vehicle_type}</p>
+                          </div>
+                        </div>
+                        <div className="space-y-1 text-sm">
+                          <div className="flex items-center gap-2">
+                            <Phone className="w-4 h-4 text-gray-400" />
+                            <span>{courier.phone}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Star className="w-4 h-4 text-yellow-400" />
+                            <span>{courier.rating} • {courier.total_deliveries} deliveries</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Menu Tab */}
           {activeTab === 'menu' && (
             <div>
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-lg font-bold">Menu Items</h2>
-                <button
-                  onClick={() => setShowAddItem(true)}
-                  className="flex items-center gap-2 bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Item
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setShowExtrasModal(true)}
+                    className="flex items-center gap-2 bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add Extras/Sauces
+                  </button>
+                  <button
+                    onClick={() => setShowAddItem(true)}
+                    className="flex items-center gap-2 bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add Item
+                  </button>
+                </div>
               </div>
 
               {/* Add Item Modal */}
               {showAddItem && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-                  <div className="bg-white rounded-xl p-6 w-full max-w-md">
+                  <div className="bg-white rounded-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
                     <h3 className="font-bold text-lg mb-4">Add Menu Item</h3>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium mb-1">Name (English)</label>
+                        <label className="block text-sm font-medium mb-1">Name (English) *</label>
                         <input
                           type="text"
                           value={newItem.name.en}
                           onChange={(e) => setNewItem({ ...newItem, name: { ...newItem.name, en: e.target.value } })}
+                          className="w-full px-3 py-2 border rounded-lg"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">Name (Turkish)</label>
+                        <input
+                          type="text"
+                          value={newItem.name.tr}
+                          onChange={(e) => setNewItem({ ...newItem, name: { ...newItem.name, tr: e.target.value } })}
                           className="w-full px-3 py-2 border rounded-lg"
                         />
                       </div>
@@ -540,24 +835,39 @@ const RestaurantPage = () => {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium mb-1">Price (₾)</label>
+                        <label className="block text-sm font-medium mb-1">Price (₾) *</label>
                         <input
                           type="number"
                           value={newItem.price}
                           onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
                           className="w-full px-3 py-2 border rounded-lg"
+                          required
                         />
                       </div>
                       <div>
                         <label className="block text-sm font-medium mb-1">Image URL</label>
                         <input
-                          type="text"
+                          type="url"
                           value={newItem.image}
                           onChange={(e) => setNewItem({ ...newItem, image: e.target.value })}
                           className="w-full px-3 py-2 border rounded-lg"
+                          placeholder="https://..."
                         />
                       </div>
-                      <div className="flex gap-2">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">Category</label>
+                        <select
+                          value={newItem.category}
+                          onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg"
+                        >
+                          <option value="main">Main Dishes</option>
+                          <option value="sides">Sides</option>
+                          <option value="drinks">Drinks</option>
+                          <option value="desserts">Desserts</option>
+                        </select>
+                      </div>
+                      <div className="flex gap-2 pt-4">
                         <button
                           onClick={() => setShowAddItem(false)}
                           className="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50"
@@ -576,14 +886,90 @@ const RestaurantPage = () => {
                 </div>
               )}
 
+              {/* Add Extras Modal */}
+              {showExtrasModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+                  <div className="bg-white rounded-xl p-6 w-full max-w-md">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-bold text-lg">Add Sauce/Extra</h3>
+                      <button onClick={() => setShowExtrasModal(false)}>
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <p className="text-sm text-gray-500 mb-4">
+                      Add sauces, toppings, or extras that customers can add to their orders.
+                      Set price to 0 for free items.
+                    </p>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">Name *</label>
+                        <input
+                          type="text"
+                          value={newExtra.name}
+                          onChange={(e) => setNewExtra({ ...newExtra, name: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg"
+                          placeholder="e.g., Ketchup, Extra Cheese"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">Price (₾) - Set 0 for free</label>
+                        <input
+                          type="number"
+                          value={newExtra.price}
+                          onChange={(e) => setNewExtra({ ...newExtra, price: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg"
+                          min="0"
+                          step="0.5"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">Category</label>
+                        <select
+                          value={newExtra.category}
+                          onChange={(e) => setNewExtra({ ...newExtra, category: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg"
+                        >
+                          <option value="sauce">Sauce (Free)</option>
+                          <option value="topping">Topping (Paid)</option>
+                          <option value="extra">Extra (Paid)</option>
+                          <option value="side">Side</option>
+                          <option value="drink">Drink</option>
+                        </select>
+                      </div>
+                      <div className="flex gap-2 pt-4">
+                        <button
+                          onClick={() => setShowExtrasModal(false)}
+                          className="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={handleAddExtra}
+                          className="flex-1 bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600"
+                        >
+                          Add Extra
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Menu Items Grid */}
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {menuItems.map(item => (
                   <div key={item.id} className={`bg-white rounded-xl shadow-sm overflow-hidden ${!item.is_available && 'opacity-60'}`}>
-                    <img src={item.image} alt={item.name?.en} className="w-full h-32 object-cover" />
+                    <div className="relative">
+                      <img src={item.image} alt={item.name?.en} className="w-full h-32 object-cover" />
+                      {!item.image && (
+                        <div className="w-full h-32 bg-gray-100 flex items-center justify-center">
+                          <Image className="w-8 h-8 text-gray-400" />
+                        </div>
+                      )}
+                    </div>
                     <div className="p-4">
                       <div className="flex items-center justify-between mb-2">
-                        <h3 className="font-bold">{item.name?.en || item.name}</h3>
+                        <h3 className="font-bold">{typeof item.name === 'object' ? item.name.en : item.name}</h3>
                         <span className="font-bold text-orange-600">₾{item.price}</span>
                       </div>
                       <p className="text-sm text-gray-500 mb-3">{item.description}</p>
@@ -663,6 +1049,42 @@ const RestaurantPage = () => {
           )}
         </div>
       </div>
+
+      {/* Courier Assignment Modal */}
+      {selectedOrderForCourier && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-xl p-6 w-full max-w-md">
+            <h3 className="font-bold text-lg mb-4">Assign Courier to Order #{selectedOrderForCourier.id.slice(-6)}</h3>
+            {availableCouriers.length === 0 ? (
+              <p className="text-gray-500 text-center py-4">No couriers available</p>
+            ) : (
+              <div className="space-y-3">
+                {availableCouriers.map(courier => (
+                  <button
+                    key={courier.id}
+                    onClick={() => assignCourier(selectedOrderForCourier.id, courier.id)}
+                    className="w-full flex items-center gap-3 p-3 border rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors"
+                  >
+                    <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                      <User className="w-5 h-5 text-green-600" />
+                    </div>
+                    <div className="text-left">
+                      <p className="font-medium">{courier.name}</p>
+                      <p className="text-sm text-gray-500">{courier.vehicle_type} • {courier.rating}★</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+            <button
+              onClick={() => setSelectedOrderForCourier(null)}
+              className="w-full mt-4 px-4 py-2 border rounded-lg hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
