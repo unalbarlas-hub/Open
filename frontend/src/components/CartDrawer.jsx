@@ -96,7 +96,7 @@ const CartDrawer = ({ isOpen, onClose, onCheckout }) => {
                     <div className="flex-1">
                       <p className="font-medium text-gray-900">{getItemName(item)}</p>
                       <p className="text-[#00A082] font-semibold">
-                        €{(item.menu_item?.price * item.quantity).toFixed(2)}
+                        ₾{(item.menu_item?.price * item.quantity).toFixed(2)}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -143,15 +143,15 @@ const CartDrawer = ({ isOpen, onClose, onCheckout }) => {
             <div className="space-y-2">
               <div className="flex justify-between text-gray-600">
                 <span>{t('subtotal')}</span>
-                <span>€{cart.subtotal?.toFixed(2)}</span>
+                <span>₾{cart.subtotal?.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-gray-600">
                 <span>{t('deliveryFee')}</span>
-                <span>{cart.delivery_fee === 0 ? 'Free' : `€${cart.delivery_fee?.toFixed(2)}`}</span>
+                <span>{cart.delivery_fee === 0 ? 'Free' : `₾${cart.delivery_fee?.toFixed(2)}`}</span>
               </div>
               <div className="flex justify-between text-lg font-bold text-gray-900 pt-2 border-t">
                 <span>{t('total')}</span>
-                <span>€{cart.total?.toFixed(2)}</span>
+                <span>₾{cart.total?.toFixed(2)}</span>
               </div>
             </div>
 
@@ -161,7 +161,7 @@ const CartDrawer = ({ isOpen, onClose, onCheckout }) => {
               disabled={loading}
               className="w-full bg-[#00A082] hover:bg-[#008c6f] text-white py-3 rounded-xl font-semibold"
             >
-              {t('checkout')} • €{cart.total?.toFixed(2)}
+              {t('checkout')} • ₾{cart.total?.toFixed(2)}
             </Button>
           </div>
         )}

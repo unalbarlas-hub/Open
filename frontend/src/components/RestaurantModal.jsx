@@ -153,7 +153,7 @@ const RestaurantModal = ({ restaurant, isOpen, onClose, onLoginRequired }) => {
                 {restaurant.delivery_fee === 0 ? (
                   <span className="text-[#00A082] font-medium">{t('freeDelivery')}</span>
                 ) : (
-                  `€${restaurant.delivery_fee} ${t('delivery')}`
+                  `₾${restaurant.delivery_fee} ${t('delivery')}`
                 )}
               </span>
             </div>
@@ -190,7 +190,7 @@ const RestaurantModal = ({ restaurant, isOpen, onClose, onLoginRequired }) => {
                   <div className="flex-1 min-w-0">
                     <h4 className="font-semibold text-gray-900">{getItemName(item)}</h4>
                     <p className="text-sm text-gray-500 line-clamp-2">{item.description}</p>
-                    <p className="font-bold text-[#00A082] mt-1">€{item.price?.toFixed(2)}</p>
+                    <p className="font-bold text-[#00A082] mt-1">₾{item.price?.toFixed(2)}</p>
                   </div>
                   <div className="flex items-center flex-shrink-0">
                     {localCart[item.id] ? (
@@ -236,7 +236,7 @@ const RestaurantModal = ({ restaurant, isOpen, onClose, onLoginRequired }) => {
               onClick={handleAddToServerCart}
             >
               <ShoppingBag className="w-5 h-5 mr-2" />
-              {t('addToCart')} ({getTotalItems()}) · €{getTotalPrice().toFixed(2)}
+              {t('addToCart')} ({getTotalItems()}) · ₾{getTotalPrice().toFixed(2)}
             </Button>
           </div>
         )}
