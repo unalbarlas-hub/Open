@@ -53,45 +53,8 @@ def get_courier_id_from_token(authorization: str):
     except:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-@router.post("/register", response_model=CourierAuthResponse)
-async def register_courier(courier_data: CourierCreate):
-    """Register a new courier"""
-    existing = await db.couriers.find_one({"email": courier_data.email})
-    if existing:
-        raise HTTPException(status_code=400, detail="Email already registered")
-    
-    courier_id = str(uuid.uuid4())
-    hashed_pw = hash_password(courier_data.password)
-    
-    courier_doc = {
-        "id": courier_id,
-        "email": courier_data.email,
-        "hashed_password": hashed_pw,
-        "name": courier_data.name,
-        "phone": courier_data.phone,
-        "vehicle_type": courier_data.vehicle_type,
-        "status": CourierStatus.OFFLINE.value,
-        "current_latitude": None,
-        "current_longitude": None,
-        "total_deliveries": 0,
-        "total_earnings": 0.0,
-        "rating": 5.0,
-        "is_verified": False,
-        "created_at": datetime.utcnow().isoformat()
-    }
-    
-    await db.couriers.insert_one(courier_doc)
-    
-    access_token = create_access_token({"sub": courier_id})
-    refresh_token = create_refresh_token({"sub": courier_id})
-    
-    del courier_doc["hashed_password"]
-    
-    return {
-        "courier": courier_doc,
-        "access_token": access_token,
-        "refresh_token": refresh_token
-    }
+# Registration is handled by courier_registration_routes.py with approval flow
+# @router.post("/register") endpoint removed - use /api/courier/register from courier_registration_routes
 
 @router.post("/login", response_model=CourierAuthResponse)
 async def login_courier(email: str, password: str):
