@@ -214,13 +214,7 @@ const LoginModal = ({ isOpen, onClose }) => {
       />
       
       {/* Modal */}
-      {googleClientId ? (
-        <GoogleOAuthProvider clientId={googleClientId}>
-          {renderContent()}
-        </GoogleOAuthProvider>
-      ) : (
-        renderContent()
-      )}
+      {renderContent()}
     </div>
   );
 };
