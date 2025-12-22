@@ -84,8 +84,8 @@ async def login_admin(email: str, password: str):
     
     restaurant = await db.restaurants.find_one({"id": admin["restaurant_id"]}, {"_id": 0})
     
-    access_token = create_access_token(admin["id"])
-    refresh_token = create_refresh_token(admin["id"])
+    access_token = create_access_token({"sub": admin["id"]})
+    refresh_token = create_refresh_token({"sub": admin["id"]})
     
     admin_response = {k: v for k, v in admin.items() if k not in ["_id", "hashed_password"]}
     
