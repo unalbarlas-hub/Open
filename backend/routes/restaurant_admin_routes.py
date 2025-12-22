@@ -399,10 +399,17 @@ async def get_restaurant_stats(authorization: str = Header(...)):
     # Total orders
     total_orders = await db.orders.count_documents({"restaurant_id": restaurant_id})
     
-    # Today's orders
+    # Today's orders - handle both datetime and string formats
+    from datetime import datetime as dt
+    today_start = dt.strptime(today, "%Y-%m-%d")
+    today_end = dt.strptime(today + "T23:59:59", "%Y-%m-%dT%H:%M:%S")
+    
     today_orders = await db.orders.count_documents({
         "restaurant_id": restaurant_id,
-        "created_at": {"$regex": f"^{today}"}
+        "$or": [
+            {"created_at": {"$gte": today_start, "$lte": today_end}},
+            {"created_at": {"$regex": f"^{today}"}}
+        ]
     })
     
     # Pending orders
@@ -418,10 +425,16 @@ async def get_restaurant_stats(authorization: str = Header(...)):
     ).to_list(1000)
     
     total_revenue = sum(o.get("total", 0) for o in orders)
-    today_revenue = sum(
-        o.get("total", 0) for o in orders 
-        if o.get("created_at", "").startswith(today)
-    )
+    
+    # Handle today_revenue with both datetime and string formats
+    today_revenue = 0
+    for o in orders:
+        created_at = o.get("created_at")
+        if created_at:
+            if isinstance(created_at, str) and created_at.startswith(today):
+                today_revenue += o.get("total", 0)
+            elif hasattr(created_at, 'strftime') and created_at.strftime("%Y-%m-%d") == today:
+                today_revenue += o.get("total", 0)
     
     # Get restaurant rating
     restaurant = await db.restaurants.find_one({"id": restaurant_id}, {"_id": 0})
