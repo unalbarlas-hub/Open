@@ -53,8 +53,6 @@ const MapUpdater = ({ center }) => {
   return null;
 };
 
-const API_URL = process.env.REACT_APP_BACKEND_URL;
-
 const RestaurantPage = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [admin, setAdmin] = useState(null);
