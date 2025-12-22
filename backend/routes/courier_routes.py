@@ -66,6 +66,13 @@ async def login_courier(email: str, password: str):
     if not verify_password(password, courier["hashed_password"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
+    # Check if courier is approved
+    if not courier.get("is_approved", False) and courier.get("approval_status") != "approved":
+        raise HTTPException(
+            status_code=403, 
+            detail="Your account is pending approval. Please wait for admin approval."
+        )
+    
     access_token = create_access_token({"sub": courier["id"]})
     refresh_token = create_refresh_token({"sub": courier["id"]})
     
