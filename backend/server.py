@@ -41,7 +41,8 @@ from routes import (
     order_routes, payment_routes, vehicle_routes, courier_routes, 
     restaurant_admin_routes, google_auth_routes, rating_routes,
     grocery_routes, pharmacy_routes, courier_registration_routes,
-    restaurant_registration_routes, menu_extras_routes, admin_reports_routes
+    restaurant_registration_routes, menu_extras_routes, admin_reports_routes,
+    super_admin_routes
 )
 
 # Set database for each route module
@@ -62,6 +63,7 @@ courier_registration_routes.set_db(db)
 restaurant_registration_routes.set_db(db)
 menu_extras_routes.set_db(db)
 admin_reports_routes.set_db(db)
+super_admin_routes.set_db(db)
 
 # Include routers
 app.include_router(auth_routes.router)
@@ -81,6 +83,7 @@ app.include_router(courier_registration_routes.router)
 app.include_router(restaurant_registration_routes.router)
 app.include_router(menu_extras_routes.router)
 app.include_router(admin_reports_routes.router)
+app.include_router(super_admin_routes.router)
 
 # Health check endpoint
 @app.get("/api/")
