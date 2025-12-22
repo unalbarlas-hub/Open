@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import axios from 'axios';
 import './App.css';
 import Header from './components/Header';
@@ -15,7 +16,14 @@ import CartDrawer from './components/CartDrawer';
 import CheckoutModal from './components/CheckoutModal';
 import ProfileAddresses from './components/ProfileAddresses';
 import MyOrders from './components/MyOrders';
+import GroceryList from './components/GroceryList';
+import GroceryModal from './components/GroceryModal';
+import PharmacyList from './components/PharmacyList';
+import PharmacyModal from './components/PharmacyModal';
+import RatingModal from './components/RatingModal';
 import Footer from './components/Footer';
+import CourierPage from './pages/CourierPage';
+import RestaurantPage from './pages/RestaurantPage';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider, useCart } from './context/CartContext';
@@ -24,7 +32,7 @@ import { categories, cuisineFilters, vehicleFilters, promotions, quickFilters } 
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
-function AppContent() {
+function MainContent() {
   const { t, getLocalizedName } = useLanguage();
   const { isAuthenticated } = useAuth();
   const { fetchCart, itemCount } = useCart();
@@ -37,8 +45,12 @@ function AppContent() {
   const [activeFilters, setActiveFilters] = useState([]);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [selectedGroceryStore, setSelectedGroceryStore] = useState(null);
+  const [selectedPharmacy, setSelectedPharmacy] = useState(null);
   const [isRestaurantModalOpen, setIsRestaurantModalOpen] = useState(false);
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
+  const [isGroceryModalOpen, setIsGroceryModalOpen] = useState(false);
+  const [isPharmacyModalOpen, setIsPharmacyModalOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
@@ -186,13 +198,22 @@ function AppContent() {
     setSelectedVehicle(null);
   };
 
+  const handleGroceryStoreClick = (store) => {
+    setSelectedGroceryStore(store);
+    setIsGroceryModalOpen(true);
+  };
+
+  const handlePharmacyClick = (pharmacy) => {
+    setSelectedPharmacy(pharmacy);
+    setIsPharmacyModalOpen(true);
+  };
+
   const handleVehicleRent = (data) => {
     if (data.requiresAuth) {
       setIsLoginModalOpen(true);
       return;
     }
-    // For now, just show success - vehicle rental checkout can be added
-    alert(`Rental request: ${data.vehicle.name} for ${data.durationValue} ${data.durationType === 'hourly' ? 'hours' : 'days'} - Total: €${data.totalPrice}`);
+    alert(`Rental request: ${data.vehicle.name} for ${data.durationValue} ${data.durationType === 'hourly' ? 'hours' : 'days'} - Total: ₾${data.totalPrice}`);
     setIsVehicleModalOpen(false);
   };
 
@@ -212,9 +233,7 @@ function AppContent() {
   const handleOrderSuccess = () => {
     setIsCheckoutOpen(false);
     fetchCart();
-    // Show confirmation notification
     showOrderUpdate('confirmed', 'Restaurant');
-    // Open My Orders to track
     setTimeout(() => setIsMyOrdersOpen(true), 1500);
   };
 
@@ -319,8 +338,21 @@ function AppContent() {
           </>
         )}
 
+        {/* Groceries Section */}
+        {selectedCategory === 'groceries' && (
+          <GroceryList onStoreClick={handleGroceryStoreClick} />
+        )}
+
+        {/* Pharmacy Section */}
+        {selectedCategory === 'pharmacy' && (
+          <PharmacyList onStoreClick={handlePharmacyClick} />
+        )}
+
         {/* Other categories placeholder */}
-        {selectedCategory !== 'restaurants' && selectedCategory !== 'vehicles' && (
+        {selectedCategory !== 'restaurants' && 
+         selectedCategory !== 'vehicles' && 
+         selectedCategory !== 'groceries' && 
+         selectedCategory !== 'pharmacy' && (
           <div className="py-16 text-center">
             <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="text-4xl">
@@ -354,6 +386,20 @@ function AppContent() {
         onRent={handleVehicleRent}
       />
 
+      <GroceryModal
+        store={selectedGroceryStore}
+        isOpen={isGroceryModalOpen}
+        onClose={() => { setIsGroceryModalOpen(false); setSelectedGroceryStore(null); }}
+        onLoginRequired={() => setIsLoginModalOpen(true)}
+      />
+
+      <PharmacyModal
+        store={selectedPharmacy}
+        isOpen={isPharmacyModalOpen}
+        onClose={() => { setIsPharmacyModalOpen(false); setSelectedPharmacy(null); }}
+        onLoginRequired={() => setIsLoginModalOpen(true)}
+      />
+
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
@@ -384,17 +430,29 @@ function AppContent() {
   );
 }
 
+function AppContent() {
+  return (
+    <Routes>
+      <Route path="/" element={<MainContent />} />
+      <Route path="/courier" element={<CourierPage />} />
+      <Route path="/restaurant" element={<RestaurantPage />} />
+    </Routes>
+  );
+}
+
 function App() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <CartProvider>
-          <NotificationProvider>
-            <AppContent />
-          </NotificationProvider>
-        </CartProvider>
-      </AuthProvider>
-    </LanguageProvider>
+    <Router>
+      <LanguageProvider>
+        <AuthProvider>
+          <CartProvider>
+            <NotificationProvider>
+              <AppContent />
+            </NotificationProvider>
+          </CartProvider>
+        </AuthProvider>
+      </LanguageProvider>
+    </Router>
   );
 }
 
