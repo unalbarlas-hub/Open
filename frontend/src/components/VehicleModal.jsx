@@ -152,7 +152,7 @@ const VehicleModal = ({ vehicle, isOpen, onClose, onRent }) => {
               >
                 <Clock className="w-5 h-5 mx-auto mb-1" />
                 {t('hourly')}
-                <p className="text-sm opacity-80">€{vehicle.hourly_rate}{t('perHour')}</p>
+                <p className="text-sm opacity-80">₾{vehicle.hourly_rate}{t('perHour')}</p>
               </button>
               <button
                 onClick={() => setDurationType('daily')}
@@ -164,7 +164,7 @@ const VehicleModal = ({ vehicle, isOpen, onClose, onRent }) => {
               >
                 <Calendar className="w-5 h-5 mx-auto mb-1" />
                 {t('daily')}
-                <p className="text-sm opacity-80">€{vehicle.daily_rate}{t('perDay')}</p>
+                <p className="text-sm opacity-80">₾{vehicle.daily_rate}{t('perDay')}</p>
               </button>
             </div>
 
