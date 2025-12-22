@@ -102,10 +102,10 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Motana food delivery and vehicle rental app for Batumi, Georgia with multi-language support (EN, TR, KA, RU), authentication (email/password), full order flow, Stripe + Cash payment, vehicle rental with hourly/daily rates, and rating system"
+user_problem_statement: "Motana food delivery app clone (like glovo.com) for Batumi, Georgia. Features: multi-language (EN, TR, KA, RU), Google OAuth + email auth, Stripe + Cash payment, restaurant ordering, vehicle rental, grocery/pharmacy categories, courier/restaurant admin panels with separate login, live order tracking with map, star-based rating system. All prices in Georgian Lari (₾)."
 
 backend:
-  - task: "User Registration API"
+  - task: "User Registration/Login API"
     implemented: true
     working: true
     file: "/app/backend/routes/auth_routes.py"
@@ -115,33 +115,21 @@ backend:
     status_history:
       - working: true
         agent: "main"
-        comment: "Tested via curl - registration creates user and returns JWT token"
+        comment: "Email/password auth working via JWT"
 
-  - task: "User Login API"
+  - task: "Google OAuth API"
     implemented: true
-    working: true
-    file: "/app/backend/routes/auth_routes.py"
+    working: "NA"
+    file: "/app/backend/routes/google_auth_routes.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
-      - working: true
+      - working: "NA"
         agent: "main"
-        comment: "Tested via curl - login returns JWT token successfully"
+        comment: "Google OAuth endpoint created, needs Google Client ID to test fully"
 
-  - task: "Address Management API"
-    implemented: true
-    working: true
-    file: "/app/backend/routes/address_routes.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-      - working: true
-        agent: "main"
-        comment: "Tested via curl - address creation works"
-
-  - task: "Restaurant Listing API"
+  - task: "Restaurant & Menu API"
     implemented: true
     working: true
     file: "/app/backend/routes/restaurant_routes.py"
@@ -151,70 +139,94 @@ backend:
     status_history:
       - working: true
         agent: "main"
-        comment: "Returns 6 seeded restaurants with menu items"
+        comment: "Returns 6 restaurants with menu items, all prices in GEL"
 
-  - task: "Cart Management API"
+  - task: "Grocery Stores API"
     implemented: true
     working: true
-    file: "/app/backend/routes/cart_routes.py"
+    file: "/app/backend/routes/grocery_routes.py"
     stuck_count: 0
     priority: "high"
     needs_retesting: false
     status_history:
       - working: true
         agent: "main"
-        comment: "Add to cart, update, remove, clear all working. Fixed ObjectId serialization issue"
+        comment: "Returns 3 grocery stores (Carrefour, Nikora, Spar) with 22 products each"
 
-  - task: "Order Placement API"
+  - task: "Pharmacy Stores API"
     implemented: true
     working: true
-    file: "/app/backend/routes/order_routes.py"
+    file: "/app/backend/routes/pharmacy_routes.py"
     stuck_count: 0
     priority: "high"
     needs_retesting: false
     status_history:
       - working: true
         agent: "main"
-        comment: "Order placed successfully with cash payment method"
+        comment: "Returns 3 pharmacies (PSP, GPC, Aversi) with 18 products each"
 
-  - task: "Vehicle Listing API"
-    implemented: true
-    working: true
-    file: "/app/backend/routes/vehicle_routes.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-      - working: true
-        agent: "main"
-        comment: "Returns 8 seeded vehicles (cars, motorcycles, scooters)"
-
-  - task: "Vehicle Rental API"
+  - task: "Rating System API"
     implemented: true
     working: "NA"
-    file: "/app/backend/routes/vehicle_routes.py"
+    file: "/app/backend/routes/rating_routes.py"
     stuck_count: 0
     priority: "medium"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Created endpoint but not yet tested via curl"
+        comment: "Star-based rating for delivered orders created, needs testing"
 
-frontend:
-  - task: "Multi-language Support"
+  - task: "Courier Panel API"
     implemented: true
-    working: true
-    file: "/app/frontend/src/context/LanguageContext.js"
+    working: "NA"
+    file: "/app/backend/routes/courier_routes.py"
     stuck_count: 0
     priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Courier login, order assignment, location update endpoints created"
+
+  - task: "Restaurant Admin API"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routes/restaurant_admin_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Restaurant admin login, order management, menu editing endpoints created"
+
+  - task: "Stripe Payment API"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routes/payment_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Payment intent creation endpoint added with mock Stripe key"
+
+  - task: "Vehicle Rental API"
+    implemented: true
+    working: true
+    file: "/app/backend/routes/vehicle_routes.py"
+    stuck_count: 0
+    priority: "medium"
     needs_retesting: false
     status_history:
       - working: true
         agent: "main"
-        comment: "Tested EN, TR - all translations display correctly"
+        comment: "Returns 8 vehicles (cars, motorcycles, scooters) with prices in GEL"
 
-  - task: "Category Selection (Restaurants/Vehicles)"
+frontend:
+  - task: "Main App with Categories"
     implemented: true
     working: true
     file: "/app/frontend/src/App.js"
@@ -224,81 +236,21 @@ frontend:
     status_history:
       - working: true
         agent: "main"
-        comment: "Categories shown: Restaurants, Car Rental, Groceries, Pharmacy, Shops, Courier"
+        comment: "Categories display: Restaurants, Car Rental, Groceries, Pharmacy, Shops, Courier"
 
-  - task: "Restaurant List Display"
+  - task: "Google OAuth Login Button"
     implemented: true
-    working: true
-    file: "/app/frontend/src/components/RestaurantList.jsx"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-      - working: true
-        agent: "main"
-        comment: "6 restaurants displaying from API with badges, ratings, delivery info"
-
-  - task: "Vehicle List Display"
-    implemented: true
-    working: true
-    file: "/app/frontend/src/components/VehicleList.jsx"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-      - working: true
-        agent: "main"
-        comment: "8 vehicles displaying with type filters working"
-
-  - task: "Login/Register Modal"
-    implemented: true
-    working: true
+    working: "NA"
     file: "/app/frontend/src/components/LoginModal.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
-    status_history:
-      - working: true
-        agent: "main"
-        comment: "Login and registration flow working, user displayed in header after login"
-
-  - task: "Restaurant Modal with Menu"
-    implemented: true
-    working: true
-    file: "/app/frontend/src/components/RestaurantModal.jsx"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-      - working: true
-        agent: "main"
-        comment: "Modal opens, shows menu items with prices, add to cart buttons present"
-
-  - task: "Vehicle Modal"
-    implemented: true
-    working: "NA"
-    file: "/app/frontend/src/components/VehicleModal.jsx"
-    stuck_count: 0
-    priority: "medium"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Modal implemented but not fully tested"
+        comment: "Google OAuth button added, requires Google Client ID to display"
 
-  - task: "Cart Drawer"
-    implemented: true
-    working: "NA"
-    file: "/app/frontend/src/components/CartDrawer.jsx"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: true
-    status_history:
-      - working: "NA"
-        agent: "main"
-        comment: "Cart drawer component created, needs UI testing"
-
-  - task: "Checkout Modal"
+  - task: "Stripe Checkout Integration"
     implemented: true
     working: "NA"
     file: "/app/frontend/src/components/CheckoutModal.jsx"
@@ -308,24 +260,116 @@ frontend:
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Checkout modal with address selection and payment method created, needs testing"
+        comment: "Stripe Elements card input added to checkout modal"
+
+  - task: "Grocery Category Display"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/GroceryList.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Grocery stores display with products when clicked"
+
+  - task: "Pharmacy Category Display"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/PharmacyList.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Pharmacies display with products when clicked"
+
+  - task: "Courier Panel Page"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/CourierPage.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Courier login page displays at /courier with OpenStreetMap integration"
+
+  - task: "Restaurant Admin Panel Page"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/RestaurantPage.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Restaurant admin login page displays at /restaurant"
+
+  - task: "Star Rating Component"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/RatingModal.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Star rating modal created, needs testing after order delivery"
+
+  - task: "Georgian Lari Currency"
+    implemented: true
+    working: true
+    file: "Multiple files"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "All prices updated from € to ₾ (Georgian Lari)"
 
 metadata:
   created_by: "main_agent"
-  version: "1.0"
-  test_sequence: 1
+  version: "2.0"
+  test_sequence: 2
   run_ui: true
 
 test_plan:
   current_focus:
-    - "Cart Drawer"
-    - "Checkout Modal"
-    - "Vehicle Modal"
-    - "Vehicle Rental API"
+    - "Complete order flow with cash payment"
+    - "Grocery store product display"
+    - "Pharmacy store product display"
+    - "Courier Panel login flow"
+    - "Restaurant Admin login flow"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
-    message: "Implemented complete food delivery + vehicle rental app. Backend APIs tested via curl: registration, login, address, cart, order all working. Frontend displays restaurants and vehicles correctly. Need to test full E2E flow: add to cart -> checkout -> place order. Also test vehicle rental modal and booking flow."
+    message: |
+      Major update completed:
+      1. Added Google OAuth integration (needs Google Client ID)
+      2. Added Stripe payment integration (mock key configured)
+      3. Added Grocery stores with 22 products (dairy, bakery, fruits, vegetables, drinks, snacks)
+      4. Added Pharmacies with 18 products (pain relief, cold/flu, vitamins, first aid, skincare)
+      5. Created Courier Panel with map (OpenStreetMap/Leaflet) at /courier
+      6. Created Restaurant Admin Panel at /restaurant
+      7. Added Star-based rating system
+      8. Updated all prices to Georgian Lari (₾)
+      
+      Test credentials:
+      - User: test@motana.com / test1234
+      - Courier: Need to test login endpoint
+      - Restaurant Admin: Need to test login endpoint
+      
+      Priority testing: 
+      1. Main app categories navigation
+      2. Grocery/Pharmacy product modals
+      3. Courier and Restaurant admin login pages
