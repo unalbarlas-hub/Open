@@ -42,13 +42,21 @@ async def get_restaurants(
     restaurants = await db.restaurants.find(query).to_list(100)
     return [Restaurant(**r) for r in restaurants]
 
-@router.get("/{restaurant_id}", response_model=Restaurant)
+@router.get("/{restaurant_id}")
 async def get_restaurant(restaurant_id: str):
-    """Get a specific restaurant"""
-    restaurant = await db.restaurants.find_one({"id": restaurant_id})
+    """Get a specific restaurant with menu items"""
+    restaurant = await db.restaurants.find_one({"id": restaurant_id}, {"_id": 0})
     if not restaurant:
         raise HTTPException(status_code=404, detail="Restaurant not found")
-    return Restaurant(**restaurant)
+    
+    # Get menu items for the restaurant
+    menu_items = await db.menu_items.find({
+        "restaurant_id": restaurant_id,
+        "is_available": True
+    }, {"_id": 0}).to_list(100)
+    
+    restaurant["menu_items"] = menu_items
+    return restaurant
 
 @router.get("/{restaurant_id}/menu", response_model=List[MenuItem])
 async def get_menu(restaurant_id: str):
