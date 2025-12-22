@@ -302,3 +302,56 @@ class PaymentIntentCreate(BaseModel):
 class PaymentIntentResponse(BaseModel):
     client_secret: str
     payment_intent_id: str
+
+
+
+# Registration Models
+class CourierRegistration(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+    phone: str
+    vehicle_type: str  # motorcycle, car, bicycle, scooter
+    vehicle_plate: Optional[str] = None
+    id_number: str
+    address: str
+
+class RestaurantRegistration(BaseModel):
+    restaurant_name: str
+    restaurant_name_ka: Optional[str] = None
+    cuisine_type: str
+    category: Optional[str] = "other"
+    address: str
+    phone: str
+    image_url: Optional[str] = None
+    delivery_fee: Optional[float] = 5.0
+    admin_name: str
+    admin_email: EmailStr
+    admin_password: str
+
+# Menu Extras Models
+class MenuExtraCreate(BaseModel):
+    restaurant_id: str
+    menu_item_id: Optional[str] = None  # If None, applies to all items
+    name: str
+    name_translations: Optional[dict] = {}
+    price: float = 0  # 0 means free
+    category: str = "sauce"  # sauce, topping, side, drink, extra
+
+class MenuExtra(BaseModel):
+    id: str
+    restaurant_id: str
+    menu_item_id: Optional[str] = None
+    name: str
+    name_translations: dict = {}
+    price: float
+    is_free: bool
+    category: str
+    is_available: bool = True
+    created_at: str
+
+class MenuRemovable(BaseModel):
+    id: str
+    menu_item_id: str
+    name: str
+    name_translations: dict = {}
