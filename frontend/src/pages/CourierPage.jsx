@@ -195,21 +195,37 @@ const CourierPage = () => {
   };
 
   const acceptOrder = async (orderId) => {
+    setOrderActionLoading(true);
     try {
       await api.post(`/api/courier/orders/${orderId}/accept`);
       fetchCourierData();
+      setShowOrderDetail(false);
     } catch (error) {
       alert(error.response?.data?.detail || 'Failed to accept order');
+    } finally {
+      setOrderActionLoading(false);
     }
   };
 
   const updateOrderStatus = async (orderId, status) => {
+    setOrderActionLoading(true);
     try {
       await api.post(`/api/courier/orders/${orderId}/${status}`);
       fetchCourierData();
+      if (status === 'delivered') {
+        setSelectedOrder(null);
+        setShowOrderDetail(false);
+      }
     } catch (error) {
       alert(error.response?.data?.detail || 'Failed to update order');
+    } finally {
+      setOrderActionLoading(false);
     }
+  };
+
+  const openOrderDetail = (order) => {
+    setSelectedOrder(order);
+    setShowOrderDetail(true);
   };
 
   if (loading) {
