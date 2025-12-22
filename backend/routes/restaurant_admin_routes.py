@@ -82,7 +82,21 @@ async def login_admin(email: str, password: str):
     if not verify_password(password, admin["hashed_password"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
+    # Check if admin is active
+    if not admin.get("is_active", True):
+        raise HTTPException(
+            status_code=403, 
+            detail="Your account is pending approval. Please wait for admin approval."
+        )
+    
     restaurant = await db.restaurants.find_one({"id": admin["restaurant_id"]}, {"_id": 0})
+    
+    # Check if restaurant is approved
+    if restaurant and not restaurant.get("is_approved", True) and restaurant.get("approval_status") == "pending":
+        raise HTTPException(
+            status_code=403, 
+            detail="Your restaurant is pending approval. Please wait for admin approval."
+        )
     
     access_token = create_access_token({"sub": admin["id"]})
     refresh_token = create_refresh_token({"sub": admin["id"]})
