@@ -26,6 +26,7 @@ import CourierPage from './pages/CourierPage';
 import RestaurantPage from './pages/RestaurantPage';
 import CourierRegister from './pages/CourierRegister';
 import RestaurantRegister from './pages/RestaurantRegister';
+import SuperAdminPage from './pages/SuperAdminPage';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider, useCart } from './context/CartContext';
@@ -452,6 +453,7 @@ function AppContent() {
       <Route path="/courier/register" element={<CourierRegister />} />
       <Route path="/restaurant" element={<RestaurantPage />} />
       <Route path="/restaurant/register" element={<RestaurantRegister />} />
+      <Route path="/admin" element={<SuperAdminPage />} />
     </Routes>
   );
 }
