@@ -100,31 +100,6 @@ const LoginModal = ({ isOpen, onClose }) => {
           </div>
         )}
 
-        {/* Google Login Button */}
-        {googleClientId && (
-          <>
-            <div className="flex justify-center">
-              <GoogleLogin
-                onSuccess={handleGoogleSuccess}
-                onError={handleGoogleError}
-                theme="outline"
-                size="large"
-                text={isLogin ? "signin_with" : "signup_with"}
-                shape="rectangular"
-                width="100%"
-              />
-            </div>
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-4 bg-white text-gray-500">{t('orContinueWith')}</span>
-              </div>
-            </div>
-          </>
-        )}
-
         {!isLogin && (
           <div className="relative">
             <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
