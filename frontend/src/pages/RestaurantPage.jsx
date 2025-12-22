@@ -804,27 +804,179 @@ const RestaurantPage = () => {
             </div>
           )}
 
-          {/* Couriers Tab */}
+          {/* Couriers Tab with Map */}
           {activeTab === 'couriers' && (
             <div className="space-y-6">
+              {/* Map View */}
+              <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div className="p-4 border-b flex items-center justify-between">
+                  <h3 className="font-bold text-lg flex items-center gap-2">
+                    <Navigation className="w-5 h-5 text-orange-500" />
+                    Nearby Couriers Map
+                  </h3>
+                  <span className="text-sm text-gray-500">
+                    {nearbyCouriers.length} courier(s) within 15km
+                  </span>
+                </div>
+                <div className="h-[400px]">
+                  <MapContainer
+                    center={[restaurantLocation.lat, restaurantLocation.lng]}
+                    zoom={13}
+                    style={{ height: '100%', width: '100%' }}
+                  >
+                    <TileLayer
+                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    />
+                    <MapUpdater center={[restaurantLocation.lat, restaurantLocation.lng]} />
+                    
+                    {/* Restaurant Location */}
+                    <Marker position={[restaurantLocation.lat, restaurantLocation.lng]} icon={restaurantIcon}>
+                      <Popup>
+                        <div className="text-center">
+                          <strong className="text-orange-600">{restaurant?.name || 'Your Restaurant'}</strong>
+                          <p className="text-xs text-gray-500">Restaurant Location</p>
+                        </div>
+                      </Popup>
+                    </Marker>
+
+                    {/* Courier Markers */}
+                    {nearbyCouriers.map(courier => (
+                      courier.latitude && courier.longitude && (
+                        <Marker 
+                          key={courier.id} 
+                          position={[courier.latitude, courier.longitude]} 
+                          icon={courierIcon}
+                          eventHandlers={{
+                            click: () => setSelectedCourierOnMap(courier)
+                          }}
+                        >
+                          <Popup>
+                            <div className="min-w-[180px]">
+                              <h4 className="font-bold text-green-600">{courier.name}</h4>
+                              <p className="text-xs text-gray-500">{courier.vehicle_type}</p>
+                              <div className="mt-2 text-xs space-y-1">
+                                <p className="flex items-center gap-1">
+                                  <Star className="w-3 h-3 text-yellow-500" />
+                                  {courier.rating} • {courier.total_deliveries} deliveries
+                                </p>
+                                <p className="flex items-center gap-1">
+                                  <MapPin className="w-3 h-3 text-gray-400" />
+                                  {courier.distance_km} km away
+                                </p>
+                                <p className="flex items-center gap-1">
+                                  <Phone className="w-3 h-3 text-gray-400" />
+                                  {courier.phone}
+                                </p>
+                              </div>
+                              {pendingOrders.length > 0 && (
+                                <button
+                                  onClick={() => {
+                                    setSelectedCourierOnMap(courier);
+                                    setSelectedOrderForCourier(pendingOrders[0]);
+                                  }}
+                                  className="mt-2 w-full bg-green-500 text-white text-xs py-1 rounded hover:bg-green-600"
+                                >
+                                  Assign to Order
+                                </button>
+                              )}
+                            </div>
+                          </Popup>
+                        </Marker>
+                      )
+                    ))}
+
+                    {/* Pending Order Delivery Locations */}
+                    {pendingOrders.map(order => (
+                      order.delivery_address?.latitude && order.delivery_address?.longitude && (
+                        <Marker 
+                          key={order.id} 
+                          position={[order.delivery_address.latitude, order.delivery_address.longitude]} 
+                          icon={deliveryIcon}
+                        >
+                          <Popup>
+                            <div className="min-w-[150px]">
+                              <h4 className="font-bold text-red-600">Order #{order.id.slice(-6)}</h4>
+                              <p className="text-xs text-gray-600">{order.delivery_address.full_address}</p>
+                              <p className="text-xs font-bold mt-1">₾{order.total?.toFixed(2)}</p>
+                            </div>
+                          </Popup>
+                        </Marker>
+                      )
+                    ))}
+                  </MapContainer>
+                </div>
+              </div>
+
+              {/* Courier Assignment Panel */}
+              {selectedOrderForCourier && (
+                <div className="bg-orange-50 rounded-xl p-6 border-2 border-orange-200">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-bold text-lg text-orange-700">Assign Courier to Order</h3>
+                    <button onClick={() => setSelectedOrderForCourier(null)} className="text-gray-400 hover:text-gray-600">
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+                  <div className="mb-4 p-3 bg-white rounded-lg">
+                    <p className="font-medium">Order #{selectedOrderForCourier.id.slice(-6)}</p>
+                    <p className="text-sm text-gray-600">{selectedOrderForCourier.delivery_address?.full_address}</p>
+                    <p className="text-sm font-bold text-green-600">₾{selectedOrderForCourier.total?.toFixed(2)}</p>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                    {nearbyCouriers.filter(c => c.status === 'online').map(courier => (
+                      <button
+                        key={courier.id}
+                        onClick={() => assignCourier(selectedOrderForCourier.id, courier.id)}
+                        className={`p-3 rounded-lg border-2 text-left transition-all ${
+                          selectedCourierOnMap?.id === courier.id 
+                            ? 'border-green-500 bg-green-50' 
+                            : 'border-gray-200 hover:border-green-300'
+                        }`}
+                      >
+                        <p className="font-medium text-sm">{courier.name}</p>
+                        <p className="text-xs text-gray-500">{courier.vehicle_type} • {courier.distance_km}km</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Courier List */}
               <div className="bg-white rounded-xl p-6 shadow-sm">
-                <h3 className="font-bold text-lg mb-4">Available Couriers</h3>
-                {availableCouriers.length === 0 ? (
-                  <p className="text-gray-500 text-center py-8">No couriers online at the moment</p>
+                <h3 className="font-bold text-lg mb-4">Available Couriers ({nearbyCouriers.filter(c => c.status === 'online').length})</h3>
+                {nearbyCouriers.length === 0 ? (
+                  <p className="text-gray-500 text-center py-8">No couriers nearby at the moment</p>
                 ) : (
                   <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {availableCouriers.map(courier => (
-                      <div key={courier.id} className="border rounded-xl p-4">
+                    {nearbyCouriers.map(courier => (
+                      <div 
+                        key={courier.id} 
+                        className={`border rounded-xl p-4 cursor-pointer transition-all ${
+                          selectedCourierOnMap?.id === courier.id ? 'border-green-500 bg-green-50' : 'hover:border-green-300'
+                        }`}
+                        onClick={() => setSelectedCourierOnMap(courier)}
+                      >
                         <div className="flex items-center gap-3 mb-3">
-                          <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                            <User className="w-6 h-6 text-green-600" />
+                          <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                            courier.status === 'online' ? 'bg-green-100' : 'bg-yellow-100'
+                          }`}>
+                            <User className={`w-6 h-6 ${courier.status === 'online' ? 'text-green-600' : 'text-yellow-600'}`} />
                           </div>
                           <div>
                             <h4 className="font-bold">{courier.name}</h4>
                             <p className="text-sm text-gray-500">{courier.vehicle_type}</p>
                           </div>
+                          <span className={`ml-auto text-xs px-2 py-1 rounded-full ${
+                            courier.status === 'online' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                          }`}>
+                            {courier.status}
+                          </span>
                         </div>
                         <div className="space-y-1 text-sm">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-4 h-4 text-gray-400" />
+                            <span>{courier.distance_km} km away</span>
+                          </div>
                           <div className="flex items-center gap-2">
                             <Phone className="w-4 h-4 text-gray-400" />
                             <span>{courier.phone}</span>
@@ -834,11 +986,50 @@ const RestaurantPage = () => {
                             <span>{courier.rating} • {courier.total_deliveries} deliveries</span>
                           </div>
                         </div>
+                        {pendingOrders.length > 0 && courier.status === 'online' && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedOrderForCourier(pendingOrders[0]);
+                              setSelectedCourierOnMap(courier);
+                            }}
+                            className="mt-3 w-full bg-green-500 text-white py-2 rounded-lg text-sm font-medium hover:bg-green-600"
+                          >
+                            Assign to Order
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>
                 )}
               </div>
+
+              {/* Pending Orders for Assignment */}
+              {pendingOrders.length > 0 && (
+                <div className="bg-white rounded-xl p-6 shadow-sm">
+                  <h3 className="font-bold text-lg mb-4 text-orange-600">Orders Waiting for Courier ({pendingOrders.length})</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {pendingOrders.filter(o => o.status === 'confirmed' || o.status === 'preparing').map(order => (
+                      <div key={order.id} className="border-2 border-orange-200 rounded-xl p-4 bg-orange-50">
+                        <div className="flex justify-between items-start mb-2">
+                          <span className="font-bold">#{order.id.slice(-6)}</span>
+                          <span className="text-green-600 font-bold">₾{order.total?.toFixed(2)}</span>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-2">
+                          <MapPin className="w-4 h-4 inline mr-1" />
+                          {order.delivery_address?.full_address}
+                        </p>
+                        <button
+                          onClick={() => setSelectedOrderForCourier(order)}
+                          className="w-full bg-orange-500 text-white py-2 rounded-lg text-sm font-medium hover:bg-orange-600"
+                        >
+                          Select Courier
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
