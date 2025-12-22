@@ -65,27 +65,6 @@ const LoginModal = ({ isOpen, onClose }) => {
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse) => {
-    setLoading(true);
-    setError('');
-    try {
-      const result = await googleLogin(credentialResponse.credential);
-      if (result.success) {
-        onClose();
-      } else {
-        setError(result.error || 'Google login failed');
-      }
-    } catch (err) {
-      setError('Google login failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleError = () => {
-    setError('Google login failed');
-  };
-
   const toggleMode = () => {
     setIsLogin(!isLogin);
     setError('');
