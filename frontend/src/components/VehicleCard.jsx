@@ -79,11 +79,11 @@ const VehicleCard = ({ vehicle, onClick }) => {
         {/* Pricing */}
         <div className="flex items-center justify-between pt-3 border-t border-gray-100">
           <div>
-            <span className="text-[#00A082] font-bold text-lg">€{vehicle.hourly_rate}</span>
+            <span className="text-[#00A082] font-bold text-lg">₾{vehicle.hourly_rate}</span>
             <span className="text-gray-500 text-sm">{t('perHour')}</span>
           </div>
           <div>
-            <span className="text-[#00A082] font-bold text-lg">€{vehicle.daily_rate}</span>
+            <span className="text-[#00A082] font-bold text-lg">₾{vehicle.daily_rate}</span>
             <span className="text-gray-500 text-sm">{t('perDay')}</span>
           </div>
         </div>
