@@ -167,6 +167,17 @@ function MainContent() {
   };
 
   const handleSelectCategory = (slug) => {
+    // Redirect to dedicated pages for courier and shops
+    if (slug === 'courier') {
+      navigate('/courier');
+      return;
+    }
+    if (slug === 'shops') {
+      // Shops coming soon - stay on page
+      setSelectedCategory(slug);
+      setSearchQuery('');
+      return;
+    }
     setSelectedCategory(slug);
     setSearchQuery('');
   };
