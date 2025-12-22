@@ -57,6 +57,8 @@ app.include_router(cart_routes.router)
 app.include_router(order_routes.router)
 app.include_router(payment_routes.router)
 app.include_router(vehicle_routes.router)
+app.include_router(courier_routes.router)
+app.include_router(restaurant_admin_routes.router)
 
 # Health check endpoint
 @app.get("/api/")
