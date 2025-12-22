@@ -255,6 +255,13 @@ const CourierPage = () => {
             >
               {loginLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : 'Sign In'}
             </button>
+
+            <p className="text-center text-gray-600 mt-4">
+              Don't have an account?{' '}
+              <Link to="/courier/register" className="text-[#00A082] font-semibold hover:underline">
+                Register here
+              </Link>
+            </p>
           </form>
         </div>
       </div>
