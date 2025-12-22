@@ -426,12 +426,36 @@ const CourierPage = () => {
               />
               <MapUpdater center={[currentLocation.lat, currentLocation.lng]} />
               
-              {/* Courier Location */}
+              {/* Courier Location (Green) */}
               <Marker position={[currentLocation.lat, currentLocation.lng]} icon={courierIcon}>
-                <Popup>Your Location</Popup>
+                <Popup>
+                  <div className="text-center">
+                    <strong className="text-green-600">Your Location</strong>
+                    <p className="text-xs text-gray-500">{courier?.name}</p>
+                  </div>
+                </Popup>
               </Marker>
 
-              {/* Active Order Destination */}
+              {/* Restaurant/Pickup Location (Orange) - for selected order */}
+              {selectedOrder?.restaurant && (
+                <Marker 
+                  position={[
+                    selectedOrder.restaurant.latitude || 41.6168,
+                    selectedOrder.restaurant.longitude || 41.6367
+                  ]} 
+                  icon={restaurantIcon}
+                >
+                  <Popup>
+                    <div className="min-w-[150px]">
+                      <h4 className="font-bold text-orange-600">📦 Pickup Location</h4>
+                      <p className="font-medium">{selectedOrder.restaurant.name}</p>
+                      <p className="text-xs text-gray-500">{selectedOrder.restaurant.address || 'Restaurant address'}</p>
+                    </div>
+                  </Popup>
+                </Marker>
+              )}
+
+              {/* Delivery Destination (Red) */}
               {selectedOrder?.delivery_address && (
                 <Marker 
                   position={[
@@ -440,10 +464,61 @@ const CourierPage = () => {
                   ]} 
                   icon={destinationIcon}
                 >
-                  <Popup>{selectedOrder.delivery_address.full_address}</Popup>
+                  <Popup>
+                    <div className="min-w-[150px]">
+                      <h4 className="font-bold text-red-600">🏠 Delivery Location</h4>
+                      <p className="text-sm">{selectedOrder.delivery_address.full_address}</p>
+                      {selectedOrder.delivery_address.phone && (
+                        <p className="text-xs text-gray-500 mt-1">
+                          📞 {selectedOrder.delivery_address.phone}
+                        </p>
+                      )}
+                    </div>
+                  </Popup>
                 </Marker>
               )}
+
+              {/* All available order locations (for preview) */}
+              {activeTab === 'available' && availableOrders.map(order => (
+                order.delivery_address?.latitude && order.delivery_address?.longitude && order.id !== selectedOrder?.id && (
+                  <Marker 
+                    key={order.id}
+                    position={[order.delivery_address.latitude, order.delivery_address.longitude]} 
+                    icon={destinationIcon}
+                    eventHandlers={{
+                      click: () => openOrderDetail(order)
+                    }}
+                  >
+                    <Popup>
+                      <div className="min-w-[150px]">
+                        <h4 className="font-bold">Order #{order.id.slice(-6)}</h4>
+                        <p className="text-xs">{order.delivery_address.full_address}</p>
+                        <p className="font-bold text-green-600 mt-1">₾{order.total?.toFixed(2)}</p>
+                      </div>
+                    </Popup>
+                  </Marker>
+                )
+              ))}
             </MapContainer>
+
+            {/* Map Legend */}
+            <div className="absolute bottom-4 left-4 bg-white rounded-lg shadow-lg p-3 z-[1000]">
+              <p className="text-xs font-bold text-gray-600 mb-2">Map Legend</p>
+              <div className="space-y-1 text-xs">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                  <span>Your Location</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
+                  <span>Pickup (Restaurant)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                  <span>Delivery Address</span>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Orders Panel */}
@@ -463,22 +538,29 @@ const CourierPage = () => {
                   </div>
                 ) : (
                   availableOrders.map(order => (
-                    <div key={order.id} className="bg-gray-50 rounded-xl p-4">
+                    <div 
+                      key={order.id} 
+                      className={`bg-gray-50 rounded-xl p-4 cursor-pointer border-2 transition-colors ${
+                        selectedOrder?.id === order.id ? 'border-[#00A082]' : 'border-transparent hover:border-gray-200'
+                      }`}
+                      onClick={() => openOrderDetail(order)}
+                    >
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-bold">#{order.id.slice(-6)}</span>
                         <span className="text-[#00A082] font-bold">₾{order.total?.toFixed(2)}</span>
                       </div>
                       <p className="text-sm text-gray-600 mb-1">
-                        <strong>From:</strong> {order.restaurant?.name}
+                        <span className="inline-block w-5">📦</span> {order.restaurant?.name || 'Restaurant'}
                       </p>
                       <p className="text-sm text-gray-600 mb-3">
-                        <strong>To:</strong> {order.delivery_address?.full_address}
+                        <span className="inline-block w-5">🏠</span> {order.delivery_address?.full_address}
                       </p>
                       <button
-                        onClick={() => acceptOrder(order.id)}
-                        className="w-full bg-[#00A082] text-white py-2 rounded-lg font-medium hover:bg-[#008c6f] transition-colors"
+                        onClick={(e) => { e.stopPropagation(); acceptOrder(order.id); }}
+                        disabled={orderActionLoading}
+                        className="w-full bg-[#00A082] text-white py-2 rounded-lg font-medium hover:bg-[#008c6f] transition-colors disabled:opacity-50"
                       >
-                        Accept Order
+                        {orderActionLoading ? 'Processing...' : 'Accept Order'}
                       </button>
                     </div>
                   ))
@@ -496,7 +578,7 @@ const CourierPage = () => {
                       className={`bg-gray-50 rounded-xl p-4 cursor-pointer border-2 transition-colors ${
                         selectedOrder?.id === order.id ? 'border-[#00A082]' : 'border-transparent'
                       }`}
-                      onClick={() => setSelectedOrder(order)}
+                      onClick={() => openOrderDetail(order)}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-bold">#{order.id.slice(-6)}</span>
