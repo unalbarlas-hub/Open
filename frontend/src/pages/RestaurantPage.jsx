@@ -251,6 +251,13 @@ const RestaurantPage = () => {
             >
               {loginLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : 'Sign In'}
             </button>
+
+            <p className="text-center text-gray-600 mt-4">
+              New restaurant partner?{' '}
+              <Link to="/restaurant/register" className="text-orange-500 font-semibold hover:underline">
+                Register here
+              </Link>
+            </p>
           </form>
         </div>
       </div>
