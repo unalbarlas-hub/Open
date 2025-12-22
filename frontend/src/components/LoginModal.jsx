@@ -1,21 +1,16 @@
 import React, { useState } from 'react';
 import { X, Mail, Lock, User, Phone, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { Button } from './ui/button';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 
-const API_URL = process.env.REACT_APP_BACKEND_URL;
-const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
-
 const LoginModal = ({ isOpen, onClose }) => {
   const { t } = useLanguage();
-  const { login, register, googleLogin } = useAuth();
+  const { login, register } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [googleClientId, setGoogleClientId] = useState(GOOGLE_CLIENT_ID || '');
   
   const [formData, setFormData] = useState({
     email: '',
@@ -24,28 +19,6 @@ const LoginModal = ({ isOpen, onClose }) => {
     phone: '',
     confirmPassword: '',
   });
-
-  // Fetch Google client ID from backend if not in env
-  React.useEffect(() => {
-    const fetchGoogleConfig = async () => {
-      if (GOOGLE_CLIENT_ID) {
-        setGoogleClientId(GOOGLE_CLIENT_ID);
-        return;
-      }
-      try {
-        const response = await fetch(`${API_URL}/api/auth/google-config`);
-        const data = await response.json();
-        if (data.client_id) {
-          setGoogleClientId(data.client_id);
-        }
-      } catch (err) {
-        console.log('Google OAuth not configured');
-      }
-    };
-    if (isOpen) {
-      fetchGoogleConfig();
-    }
-  }, [isOpen]);
 
   if (!isOpen) return null;
 
