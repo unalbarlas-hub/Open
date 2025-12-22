@@ -521,7 +521,95 @@ async def seed_database():
     
     print(f"\nSeeded {len(pharmacies_data)} pharmacies with {len(pharmacy_products_data)} products each!")
     
-    print("\n✅ Database seeding complete! All prices are in Georgian Lari (₾)")
+    # Seed test accounts
+    print("\nSeeding test accounts...")
+    
+    # Import password hashing
+    import sys
+    sys.path.append('/app/backend')
+    from auth import hash_password
+    
+    # Create test user
+    test_user = {
+        "id": str(uuid.uuid4()),
+        "email": "test@motana.com",
+        "hashed_password": hash_password("test1234"),
+        "name": "Test User",
+        "phone": "+995555123456",
+        "google_id": None,
+        "avatar_url": None,
+        "preferred_language": "en",
+        "created_at": datetime.utcnow().isoformat(),
+        "updated_at": datetime.utcnow().isoformat()
+    }
+    
+    # Check if user exists
+    existing_user = await db.users.find_one({"email": "test@motana.com"})
+    if not existing_user:
+        await db.users.insert_one(test_user)
+        print(f"  Added test user: test@motana.com / test1234")
+    else:
+        print(f"  Test user already exists")
+    
+    # Get first restaurant ID for admin
+    first_restaurant = await db.restaurants.find_one({}, {"id": 1})
+    restaurant_id = first_restaurant["id"] if first_restaurant else str(uuid.uuid4())
+    
+    # Create test courier
+    test_courier = {
+        "id": str(uuid.uuid4()),
+        "email": "courier@motana.com",
+        "hashed_password": hash_password("courier1234"),
+        "name": "Giorgi Kuryeri",
+        "phone": "+995555111222",
+        "vehicle_type": "motorcycle",
+        "status": "offline",
+        "current_latitude": 41.6168,
+        "current_longitude": 41.6367,
+        "total_deliveries": 156,
+        "total_earnings": 2450.0,
+        "rating": 4.8,
+        "is_verified": True,
+        "created_at": datetime.utcnow().isoformat()
+    }
+    
+    # Check if courier exists
+    existing_courier = await db.couriers.find_one({"email": "courier@motana.com"})
+    if not existing_courier:
+        await db.couriers.insert_one(test_courier)
+        print(f"  Added test courier: courier@motana.com / courier1234")
+    else:
+        print(f"  Test courier already exists")
+    
+    # Create test restaurant admin
+    test_admin = {
+        "id": str(uuid.uuid4()),
+        "email": "admin@restaurant.com",
+        "hashed_password": hash_password("admin1234"),
+        "name": "Restaurant Manager",
+        "phone": "+995555333444",
+        "restaurant_id": restaurant_id,
+        "role": "admin",
+        "is_active": True,
+        "created_at": datetime.utcnow().isoformat()
+    }
+    
+    # Check if admin exists
+    existing_admin = await db.restaurant_admins.find_one({"email": "admin@restaurant.com"})
+    if not existing_admin:
+        await db.restaurant_admins.insert_one(test_admin)
+        print(f"  Added test restaurant admin: admin@restaurant.com / admin1234")
+    else:
+        print(f"  Test restaurant admin already exists")
+    
+    print("\n" + "="*60)
+    print("✅ Database seeding complete! All prices are in Georgian Lari (₾)")
+    print("="*60)
+    print("\nTest Credentials:")
+    print("  User:             test@motana.com / test1234")
+    print("  Courier:          courier@motana.com / courier1234")
+    print("  Restaurant Admin: admin@restaurant.com / admin1234")
+    print("="*60)
     
     client.close()
 
