@@ -449,7 +449,9 @@ function AppContent() {
     <Routes>
       <Route path="/" element={<MainContent />} />
       <Route path="/courier" element={<CourierPage />} />
+      <Route path="/courier/register" element={<CourierRegister />} />
       <Route path="/restaurant" element={<RestaurantPage />} />
+      <Route path="/restaurant/register" element={<RestaurantRegister />} />
     </Routes>
   );
 }
