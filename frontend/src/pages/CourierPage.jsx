@@ -626,6 +626,161 @@ const CourierPage = () => {
             </div>
           </div>
         </div>
+
+        {/* Order Detail Modal */}
+        {showOrderDetail && selectedOrder && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+              {/* Header */}
+              <div className="p-4 border-b flex items-center justify-between bg-gradient-to-r from-[#00A082] to-[#008c6f] text-white rounded-t-2xl">
+                <div>
+                  <h3 className="font-bold text-lg">Order #{selectedOrder.id.slice(-6)}</h3>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${
+                    selectedOrder.status === 'on_the_way' ? 'bg-blue-500' :
+                    selectedOrder.status === 'arriving' ? 'bg-yellow-500' :
+                    selectedOrder.status === 'delivered' ? 'bg-green-500' :
+                    'bg-white/20'
+                  }`}>
+                    {selectedOrder.status?.replace('_', ' ').toUpperCase()}
+                  </span>
+                </div>
+                <button onClick={() => setShowOrderDetail(false)} className="p-1 hover:bg-white/20 rounded-full">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="p-4 space-y-4">
+                {/* Pickup Location */}
+                <div className="bg-orange-50 p-4 rounded-xl border border-orange-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center">
+                      <Package className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="font-bold text-orange-700">Pickup Location</span>
+                  </div>
+                  <p className="font-medium">{selectedOrder.restaurant?.name || 'Restaurant'}</p>
+                  <p className="text-sm text-gray-600">{selectedOrder.restaurant?.address || 'Restaurant address'}</p>
+                </div>
+
+                {/* Delivery Location */}
+                <div className="bg-red-50 p-4 rounded-xl border border-red-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                      <MapPin className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="font-bold text-red-700">Delivery Location</span>
+                  </div>
+                  <p className="font-medium">{selectedOrder.delivery_address?.full_address}</p>
+                  {selectedOrder.delivery_address?.apartment && (
+                    <p className="text-sm text-gray-600">Apt: {selectedOrder.delivery_address.apartment}</p>
+                  )}
+                  {selectedOrder.delivery_address?.instructions && (
+                    <p className="text-sm text-gray-500 italic mt-1">"{selectedOrder.delivery_address.instructions}"</p>
+                  )}
+                </div>
+
+                {/* Customer Contact */}
+                <div className="bg-gray-50 p-4 rounded-xl">
+                  <div className="flex items-center gap-2 mb-2">
+                    <User className="w-5 h-5 text-gray-500" />
+                    <span className="font-bold text-gray-700">Customer</span>
+                  </div>
+                  <p className="font-medium">{selectedOrder.customer?.name || 'Customer'}</p>
+                  {selectedOrder.customer?.phone && (
+                    <a href={`tel:${selectedOrder.customer.phone}`} className="flex items-center gap-2 text-[#00A082] mt-1">
+                      <Phone className="w-4 h-4" />
+                      {selectedOrder.customer.phone}
+                    </a>
+                  )}
+                </div>
+
+                {/* Order Items */}
+                <div className="bg-gray-50 p-4 rounded-xl">
+                  <h4 className="font-bold text-gray-700 mb-2">Order Items</h4>
+                  <div className="space-y-2">
+                    {selectedOrder.items?.map((item, idx) => (
+                      <div key={idx} className="flex justify-between text-sm">
+                        <span>{item.quantity}x {item.name?.en || item.name}</span>
+                        <span className="text-gray-600">₾{(item.price * item.quantity).toFixed(2)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="border-t mt-3 pt-3 flex justify-between font-bold">
+                    <span>Total</span>
+                    <span className="text-[#00A082]">₾{selectedOrder.total?.toFixed(2)}</span>
+                  </div>
+                </div>
+
+                {/* Payment Method */}
+                <div className="flex items-center justify-between bg-gray-50 p-3 rounded-xl">
+                  <span className="text-gray-600">Payment</span>
+                  <span className="font-medium">
+                    {selectedOrder.payment_method === 'cash' ? '💵 Cash on Delivery' : '💳 Card'}
+                  </span>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="space-y-2">
+                  {/* For available orders - Accept */}
+                  {!selectedOrder.courier_id && (
+                    <button
+                      onClick={() => acceptOrder(selectedOrder.id)}
+                      disabled={orderActionLoading}
+                      className="w-full bg-[#00A082] text-white py-3 rounded-xl font-bold hover:bg-[#008c6f] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                    >
+                      {orderActionLoading ? (
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      ) : (
+                        <>
+                          <CheckCircle className="w-5 h-5" />
+                          Accept & Start Delivery
+                        </>
+                      )}
+                    </button>
+                  )}
+
+                  {/* For my orders - Update status */}
+                  {selectedOrder.courier_id && selectedOrder.status === 'on_the_way' && (
+                    <>
+                      <button
+                        onClick={() => updateOrderStatus(selectedOrder.id, 'arriving')}
+                        disabled={orderActionLoading}
+                        className="w-full bg-yellow-500 text-white py-3 rounded-xl font-bold hover:bg-yellow-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                      >
+                        {orderActionLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : '🚗 Arriving Soon'}
+                      </button>
+                      <button
+                        onClick={() => updateOrderStatus(selectedOrder.id, 'delivered')}
+                        disabled={orderActionLoading}
+                        className="w-full bg-green-500 text-white py-3 rounded-xl font-bold hover:bg-green-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                      >
+                        {orderActionLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : '✅ Mark as Delivered'}
+                      </button>
+                    </>
+                  )}
+
+                  {selectedOrder.courier_id && selectedOrder.status === 'arriving' && (
+                    <button
+                      onClick={() => updateOrderStatus(selectedOrder.id, 'delivered')}
+                      disabled={orderActionLoading}
+                      className="w-full bg-green-500 text-white py-3 rounded-xl font-bold hover:bg-green-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                    >
+                      {orderActionLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : '✅ Mark as Delivered'}
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => setShowOrderDetail(false)}
+                    className="w-full bg-gray-200 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-300 transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
