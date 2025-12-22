@@ -121,9 +121,15 @@ const Footer = () => {
             <ul className="space-y-3">
               {footerLinks.partner.map((link, index) => (
                 <li key={index}>
-                  <a href={link.url} className="text-gray-400 hover:text-white text-sm transition-colors">
-                    {getLocalizedName(link.name)}
-                  </a>
+                  {link.url.startsWith('/') ? (
+                    <Link to={link.url} className="text-gray-400 hover:text-white text-sm transition-colors">
+                      {getLocalizedName(link.name)}
+                    </Link>
+                  ) : (
+                    <a href={link.url} className="text-gray-400 hover:text-white text-sm transition-colors">
+                      {getLocalizedName(link.name)}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
