@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   Store, Package, Clock, DollarSign, Star, Settings, 
   CheckCircle, XCircle, ChefHat, LogOut, Loader2, 
   Plus, Trash2, Edit2, Save, X, User, Menu as MenuIcon,
-  Bell
+  Bell, BarChart3, TrendingUp, Users, Truck, Image
 } from 'lucide-react';
 import axios from 'axios';
 
