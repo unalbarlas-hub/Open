@@ -65,10 +65,13 @@ const RestaurantPage = () => {
   const [pendingOrders, setPendingOrders] = useState([]);
   const [menuItems, setMenuItems] = useState([]);
   const [availableCouriers, setAvailableCouriers] = useState([]);
+  const [nearbyCouriers, setNearbyCouriers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('orders');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedOrderForCourier, setSelectedOrderForCourier] = useState(null);
+  const [selectedCourierOnMap, setSelectedCourierOnMap] = useState(null);
+  const [restaurantLocation, setRestaurantLocation] = useState({ lat: 41.6168, lng: 41.6367 });
   
   // Login state
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
