@@ -60,8 +60,8 @@ async def register_admin(admin_data: RestaurantAdminCreate):
     
     await db.restaurant_admins.insert_one(admin_doc)
     
-    access_token = create_access_token(admin_id)
-    refresh_token = create_refresh_token(admin_id)
+    access_token = create_access_token({"sub": admin_id})
+    refresh_token = create_refresh_token({"sub": admin_id})
     
     del admin_doc["hashed_password"]
     
