@@ -37,6 +37,7 @@ function MainContent() {
   const { isAuthenticated } = useAuth();
   const { fetchCart, itemCount } = useCart();
   const { showOrderUpdate } = useNotification();
+  const navigate = useNavigate();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('restaurants');
