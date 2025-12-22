@@ -82,8 +82,8 @@ async def register_courier(courier_data: CourierCreate):
     
     await db.couriers.insert_one(courier_doc)
     
-    access_token = create_access_token(courier_id)
-    refresh_token = create_refresh_token(courier_id)
+    access_token = create_access_token({"sub": courier_id})
+    refresh_token = create_refresh_token({"sub": courier_id})
     
     del courier_doc["hashed_password"]
     
