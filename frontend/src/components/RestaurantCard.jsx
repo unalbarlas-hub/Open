@@ -101,7 +101,7 @@ const RestaurantCard = ({ restaurant, onClick }) => {
             {deliveryFee === 0 ? (
               <span className="text-[#00A082] font-medium">{t('freeDelivery')}</span>
             ) : (
-              `€${deliveryFee} ${t('delivery')}`
+              `₾${deliveryFee} ${t('delivery')}`
             )}
           </span>
           <span className="text-gray-400 text-xs">
