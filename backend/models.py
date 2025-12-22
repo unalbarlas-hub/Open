@@ -57,6 +57,67 @@ class AuthResponse(BaseModel):
     access_token: str
     refresh_token: str
 
+# Courier Models
+class CourierStatus(str, Enum):
+    OFFLINE = "offline"
+    ONLINE = "online"
+    BUSY = "busy"
+
+class CourierCreate(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+    phone: str
+    vehicle_type: str = "motorcycle"  # motorcycle, bicycle, car
+
+class Courier(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    name: str
+    phone: str
+    vehicle_type: str = "motorcycle"
+    status: CourierStatus = CourierStatus.OFFLINE
+    current_latitude: Optional[float] = None
+    current_longitude: Optional[float] = None
+    total_deliveries: int = 0
+    total_earnings: float = 0.0
+    rating: float = 5.0
+    is_verified: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class CourierAuthResponse(BaseModel):
+    courier: Courier
+    access_token: str
+    refresh_token: str
+
+class CourierLocationUpdate(BaseModel):
+    latitude: float
+    longitude: float
+
+# Restaurant Admin Models
+class RestaurantAdminCreate(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+    phone: str
+    restaurant_id: str
+
+class RestaurantAdmin(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    name: str
+    phone: str
+    restaurant_id: str
+    role: str = "admin"  # admin, manager, staff
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class RestaurantAdminAuthResponse(BaseModel):
+    admin: RestaurantAdmin
+    restaurant: Optional[Any] = None
+    access_token: str
+    refresh_token: str
+
 # Address Models
 class AddressCreate(BaseModel):
     label: AddressLabel = AddressLabel.HOME
