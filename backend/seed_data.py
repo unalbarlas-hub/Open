@@ -602,6 +602,29 @@ async def seed_database():
     else:
         print(f"  Test restaurant admin already exists")
     
+    # Create super admin
+    super_admin = {
+        "id": str(uuid.uuid4()),
+        "email": "superadmin@motana.com",
+        "hashed_password": hash_password("super1234"),
+        "name": "Super Admin",
+        "role": "super_admin",
+        "created_at": datetime.utcnow().isoformat()
+    }
+    
+    existing_super = await db.super_admins.find_one({"email": "superadmin@motana.com"})
+    if not existing_super:
+        await db.super_admins.insert_one(super_admin)
+        print(f"  Added super admin: superadmin@motana.com / super1234")
+    else:
+        print(f"  Super admin already exists")
+    
+    # Make existing test courier approved
+    await db.couriers.update_one(
+        {"email": "courier@motana.com"},
+        {"$set": {"is_approved": True, "approval_status": "approved"}}
+    )
+    
     print("\n" + "="*60)
     print("✅ Database seeding complete! All prices are in Georgian Lari (₾)")
     print("="*60)
@@ -609,6 +632,7 @@ async def seed_database():
     print("  User:             test@motana.com / test1234")
     print("  Courier:          courier@motana.com / courier1234")
     print("  Restaurant Admin: admin@restaurant.com / admin1234")
+    print("  Super Admin:      superadmin@motana.com / super1234")
     print("="*60)
     
     client.close()
