@@ -186,6 +186,24 @@ const RestaurantPage = () => {
     }
   };
 
+  const fetchNearbyCouriers = async () => {
+    try {
+      const response = await api.get(`/api/restaurant-admin/couriers/nearby?lat=${restaurantLocation.lat}&lng=${restaurantLocation.lng}&radius_km=15`);
+      setNearbyCouriers(response.data);
+    } catch (error) {
+      console.error('Failed to fetch nearby couriers:', error);
+    }
+  };
+
+  // Polling for courier locations
+  useEffect(() => {
+    if (isAuthenticated && activeTab === 'couriers') {
+      fetchNearbyCouriers();
+      const interval = setInterval(fetchNearbyCouriers, 10000); // Update every 10 seconds
+      return () => clearInterval(interval);
+    }
+  }, [isAuthenticated, activeTab]);
+
   const fetchPendingOrders = async () => {
     try {
       const response = await api.get('/api/restaurant-admin/orders/pending');
