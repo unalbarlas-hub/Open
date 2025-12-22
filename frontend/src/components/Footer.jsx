@@ -1,5 +1,6 @@
 import React from 'react';
-import { Facebook, Twitter, Instagram, Linkedin, Apple, Smartphone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Facebook, Twitter, Instagram, Linkedin, Apple, Smartphone, Truck, Store } from 'lucide-react';
 import { footerLinks } from '../data/mock';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -8,8 +9,42 @@ const Footer = () => {
 
   return (
     <footer className="bg-[#1D1D1D] text-white mt-16">
+      {/* Partner CTA Section */}
+      <div className="bg-gradient-to-r from-[#00A082] to-[#008c6f] py-8">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="text-center md:text-left">
+              <h3 className="text-2xl font-bold mb-2">{t('workWithUs')}</h3>
+              <p className="text-white/80">Join Motana as a courier or restaurant partner</p>
+            </div>
+            <div className="flex gap-4">
+              <Link 
+                to="/courier"
+                className="flex items-center gap-3 bg-white text-[#00A082] px-6 py-3 rounded-xl hover:bg-gray-100 transition-colors font-semibold"
+              >
+                <Truck className="w-6 h-6" />
+                <div className="text-left">
+                  <div className="text-xs text-gray-500">Become a</div>
+                  <div className="font-bold">Courier</div>
+                </div>
+              </Link>
+              <Link 
+                to="/restaurant"
+                className="flex items-center gap-3 bg-white text-orange-500 px-6 py-3 rounded-xl hover:bg-gray-100 transition-colors font-semibold"
+              >
+                <Store className="w-6 h-6" />
+                <div className="text-left">
+                  <div className="text-xs text-gray-500">Restaurant</div>
+                  <div className="font-bold">Partner</div>
+                </div>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* App download section */}
-      <div className="bg-[#00A082] py-8">
+      <div className="bg-[#2D2D2D] py-8">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">
