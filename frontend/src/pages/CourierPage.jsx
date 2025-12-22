@@ -72,6 +72,8 @@ const CourierPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [currentLocation, setCurrentLocation] = useState({ lat: 41.6168, lng: 41.6367 }); // Batumi default
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [showOrderDetail, setShowOrderDetail] = useState(false);
+  const [orderActionLoading, setOrderActionLoading] = useState(false);
   
   // Login state
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
