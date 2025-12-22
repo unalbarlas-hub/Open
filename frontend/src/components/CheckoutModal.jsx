@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, MapPin, CreditCard, Banknote, Plus, Loader2, CheckCircle } from 'lucide-react';
+import { X, MapPin, CreditCard, Banknote, Plus, Loader2, CheckCircle, Clock } from 'lucide-react';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { Button } from './ui/button';
