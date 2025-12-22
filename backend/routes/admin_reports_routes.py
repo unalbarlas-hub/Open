@@ -147,7 +147,7 @@ async def get_ratings_report(restaurant_id: str):
 
 @router.get("/couriers/available")
 async def get_available_couriers():
-    """Get list of available couriers for assignment"""
+    """Get list of available couriers for assignment with location"""
     couriers = await db.couriers.find({
         "status": "online",
         "is_approved": True
@@ -160,10 +160,49 @@ async def get_available_couriers():
             "phone": c.get("phone"),
             "vehicle_type": c.get("vehicle_type"),
             "rating": c.get("rating", 5.0),
-            "total_deliveries": c.get("total_deliveries", 0)
+            "total_deliveries": c.get("total_deliveries", 0),
+            "latitude": c.get("current_latitude"),
+            "longitude": c.get("current_longitude")
         }
         for c in couriers
     ]
+
+@router.get("/couriers/nearby")
+async def get_nearby_couriers(lat: float = 41.6168, lng: float = 41.6367, radius_km: float = 10):
+    """Get nearby couriers with their locations for map display"""
+    # Get all online and approved couriers
+    couriers = await db.couriers.find({
+        "status": {"$in": ["online", "busy"]},
+        "is_approved": True,
+        "current_latitude": {"$exists": True, "$ne": None}
+    }, {"_id": 0}).to_list(100)
+    
+    # Calculate distance and filter (simple approximation)
+    nearby = []
+    for c in couriers:
+        if c.get("current_latitude") and c.get("current_longitude"):
+            # Approximate distance calculation (1 degree ≈ 111km)
+            dlat = abs(c["current_latitude"] - lat) * 111
+            dlng = abs(c["current_longitude"] - lng) * 85  # adjusted for latitude
+            distance = (dlat**2 + dlng**2)**0.5
+            
+            if distance <= radius_km:
+                nearby.append({
+                    "id": c["id"],
+                    "name": c["name"],
+                    "phone": c.get("phone"),
+                    "vehicle_type": c.get("vehicle_type"),
+                    "rating": c.get("rating", 5.0),
+                    "total_deliveries": c.get("total_deliveries", 0),
+                    "latitude": c["current_latitude"],
+                    "longitude": c["current_longitude"],
+                    "status": c.get("status", "online"),
+                    "distance_km": round(distance, 2)
+                })
+    
+    # Sort by distance
+    nearby.sort(key=lambda x: x["distance_km"])
+    return nearby
 
 @router.post("/orders/{order_id}/assign-courier")
 async def assign_courier_to_order(order_id: str, courier_id: str):
