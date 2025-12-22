@@ -1,520 +1,662 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
-  Store, Package, Clock, CheckCircle, XCircle, DollarSign, Star, 
-  RefreshCw, ChevronRight, User, LogOut, Loader2, AlertCircle,
-  Menu, Plus, Edit2, Trash2, Eye, EyeOff, Bell
+  Store, Package, Clock, DollarSign, Star, Settings, 
+  CheckCircle, XCircle, ChefHat, LogOut, Loader2, 
+  Plus, Trash2, Edit2, Save, X, User, Menu as MenuIcon,
+  Bell
 } from 'lucide-react';
-import { Button } from '../components/ui/button';
 import axios from 'axios';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
-// Auth Hook
-const useRestaurantAuth = () => {
+const RestaurantPage = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [admin, setAdmin] = useState(null);
   const [restaurant, setRestaurant] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('restaurant_token'));
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (token) {
-      fetchAdmin();
-    } else {
-      setLoading(false);
-    }
-  }, [token]);
-
-  const fetchAdmin = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/api/restaurant-admin/me`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setAdmin(response.data);
-      setRestaurant(response.data.restaurant);
-    } catch (error) {
-      localStorage.removeItem('restaurant_token');
-      setToken(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const login = async (email, password) => {
-    try {
-      const response = await axios.post(
-        `${API_URL}/api/restaurant-admin/login?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
-      );
-      const { admin: adminData, restaurant: restaurantData, access_token } = response.data;
-      localStorage.setItem('restaurant_token', access_token);
-      setToken(access_token);
-      setAdmin(adminData);
-      setRestaurant(restaurantData);
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.response?.data?.detail || 'Login failed' };
-    }
-  };
-
-  const register = async (name, email, password, phone, restaurantId) => {
-    try {
-      const response = await axios.post(`${API_URL}/api/restaurant-admin/register`, {
-        name, email, password, phone, restaurant_id: restaurantId
-      });
-      const { admin: adminData, restaurant: restaurantData, access_token } = response.data;
-      localStorage.setItem('restaurant_token', access_token);
-      setToken(access_token);
-      setAdmin(adminData);
-      setRestaurant(restaurantData);
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.response?.data?.detail || 'Registration failed' };
-    }
-  };
-
-  const logout = () => {
-    localStorage.removeItem('restaurant_token');
-    setToken(null);
-    setAdmin(null);
-    setRestaurant(null);
-  };
-
-  return { admin, restaurant, token, loading, login, register, logout, isAuthenticated: !!admin };
-};
-
-// Login Page
-const RestaurantLogin = ({ onLogin, onRegister }) => {
-  const [isLogin, setIsLogin] = useState(true);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [restaurants, setRestaurants] = useState([]);
-  const [formData, setFormData] = useState({
-    email: '', password: '', name: '', phone: '', restaurantId: ''
-  });
-
-  useEffect(() => {
-    // Fetch restaurants for registration
-    axios.get(`${API_URL}/api/restaurants`).then(res => {
-      setRestaurants(res.data);
-      if (res.data.length > 0) {
-        setFormData(prev => ({ ...prev, restaurantId: res.data[0].id }));
-      }
-    }).catch(console.error);
-  }, []);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-
-    const result = isLogin 
-      ? await onLogin(formData.email, formData.password)
-      : await onRegister(formData.name, formData.email, formData.password, formData.phone, formData.restaurantId);
-
-    if (!result.success) {
-      setError(result.error);
-    }
-    setLoading(false);
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Store className="w-8 h-8 text-orange-600" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900">Motana Restaurant</h1>
-          <p className="text-gray-500 mt-1">{isLogin ? 'Sign in to manage your restaurant' : 'Register your restaurant'}</p>
-        </div>
-
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {!isLogin && (
-            <>
-              <input
-                type="text"
-                placeholder="Your Name"
-                value={formData.name}
-                onChange={(e) => setFormData({...formData, name: e.target.value})}
-                required
-                className="w-full p-3 rounded-xl bg-gray-100 border-none focus:ring-2 focus:ring-orange-500 outline-none"
-              />
-              <input
-                type="tel"
-                placeholder="Phone Number"
-                value={formData.phone}
-                onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                required
-                className="w-full p-3 rounded-xl bg-gray-100 border-none focus:ring-2 focus:ring-orange-500 outline-none"
-              />
-              <select
-                value={formData.restaurantId}
-                onChange={(e) => setFormData({...formData, restaurantId: e.target.value})}
-                required
-                className="w-full p-3 rounded-xl bg-gray-100 border-none focus:ring-2 focus:ring-orange-500 outline-none"
-              >
-                <option value="">Select Restaurant</option>
-                {restaurants.map(r => (
-                  <option key={r.id} value={r.id}>{r.name}</option>
-                ))}
-              </select>
-            </>
-          )}
-          <input
-            type="email"
-            placeholder="Email"
-            value={formData.email}
-            onChange={(e) => setFormData({...formData, email: e.target.value})}
-            required
-            className="w-full p-3 rounded-xl bg-gray-100 border-none focus:ring-2 focus:ring-orange-500 outline-none"
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={formData.password}
-            onChange={(e) => setFormData({...formData, password: e.target.value})}
-            required
-            className="w-full p-3 rounded-xl bg-gray-100 border-none focus:ring-2 focus:ring-orange-500 outline-none"
-          />
-          <Button 
-            type="submit" 
-            disabled={loading}
-            className="w-full bg-orange-600 hover:bg-orange-700 text-white py-3 rounded-xl"
-          >
-            {loading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : (isLogin ? 'Sign In' : 'Create Account')}
-          </Button>
-        </form>
-
-        <p className="text-center mt-6 text-gray-600">
-          {isLogin ? "Don't have an account?" : "Already have an account?"}{' '}
-          <button onClick={() => setIsLogin(!isLogin)} className="text-orange-600 font-semibold hover:underline">
-            {isLogin ? 'Sign Up' : 'Sign In'}
-          </button>
-        </p>
-      </div>
-    </div>
-  );
-};
-
-// Dashboard
-const RestaurantDashboard = ({ admin, restaurant, token, onLogout }) => {
   const [stats, setStats] = useState(null);
+  const [orders, setOrders] = useState([]);
   const [pendingOrders, setPendingOrders] = useState([]);
-  const [allOrders, setAllOrders] = useState([]);
   const [menuItems, setMenuItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('orders');
-  const [newOrderSound] = useState(new Audio('https://assets.mixkit.co/sfx/preview/mixkit-positive-notification-951.mp3'));
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  
+  // Login state
+  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
 
-  const api = axios.create({
-    baseURL: API_URL,
-    headers: { Authorization: `Bearer ${token}` }
+  // Menu editing
+  const [editingItem, setEditingItem] = useState(null);
+  const [showAddItem, setShowAddItem] = useState(false);
+  const [newItem, setNewItem] = useState({
+    name: { en: '', tr: '', ka: '', ru: '' },
+    description: '',
+    price: '',
+    image: '',
+    category: 'main'
   });
 
-  const fetchData = useCallback(async () => {
+  // Create API instance
+  const api = axios.create({
+    baseURL: API_URL,
+    headers: { 'Content-Type': 'application/json' }
+  });
+
+  api.interceptors.request.use((config) => {
+    const token = localStorage.getItem('restaurant_admin_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  });
+
+  useEffect(() => {
+    const token = localStorage.getItem('restaurant_admin_token');
+    if (token) {
+      fetchAdminData();
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  // Polling for new orders
+  useEffect(() => {
+    if (isAuthenticated) {
+      const interval = setInterval(fetchPendingOrders, 30000);
+      return () => clearInterval(interval);
+    }
+  }, [isAuthenticated]);
+
+  const fetchAdminData = async () => {
     try {
-      const [statsRes, pendingRes, allRes, menuRes] = await Promise.all([
+      const [adminRes, statsRes, ordersRes, pendingRes, menuRes] = await Promise.all([
+        api.get('/api/restaurant-admin/me'),
         api.get('/api/restaurant-admin/stats'),
-        api.get('/api/restaurant-admin/orders/pending'),
         api.get('/api/restaurant-admin/orders'),
+        api.get('/api/restaurant-admin/orders/pending'),
         api.get('/api/restaurant-admin/menu')
       ]);
       
-      // Play sound for new orders
-      if (pendingRes.data.length > pendingOrders.length) {
-        try { newOrderSound.play(); } catch (e) {}
-      }
-      
+      setAdmin(adminRes.data);
+      setRestaurant(adminRes.data.restaurant);
       setStats(statsRes.data);
+      setOrders(ordersRes.data);
       setPendingOrders(pendingRes.data);
-      setAllOrders(allRes.data);
       setMenuItems(menuRes.data);
+      setIsAuthenticated(true);
     } catch (error) {
-      console.error('Failed to fetch data:', error);
+      console.error('Failed to fetch admin data:', error);
+      localStorage.removeItem('restaurant_admin_token');
     } finally {
       setLoading(false);
     }
-  }, [token, pendingOrders.length]);
+  };
 
-  useEffect(() => {
-    fetchData();
-    const interval = setInterval(fetchData, 10000);
-    return () => clearInterval(interval);
-  }, []);
+  const fetchPendingOrders = async () => {
+    try {
+      const response = await api.get('/api/restaurant-admin/orders/pending');
+      setPendingOrders(response.data);
+    } catch (error) {
+      console.error('Failed to fetch pending orders:', error);
+    }
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginLoading(true);
+    setLoginError('');
+
+    try {
+      const response = await axios.post(`${API_URL}/api/restaurant-admin/login`, null, {
+        params: { email: loginForm.email, password: loginForm.password }
+      });
+      
+      localStorage.setItem('restaurant_admin_token', response.data.access_token);
+      setAdmin(response.data.admin);
+      setRestaurant(response.data.restaurant);
+      setIsAuthenticated(true);
+      fetchAdminData();
+    } catch (error) {
+      setLoginError(error.response?.data?.detail || 'Login failed');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('restaurant_admin_token');
+    setIsAuthenticated(false);
+    setAdmin(null);
+  };
 
   const updateOrderStatus = async (orderId, action) => {
     try {
       await api.post(`/api/restaurant-admin/orders/${orderId}/${action}`);
-      fetchData();
+      fetchAdminData();
     } catch (error) {
       alert(error.response?.data?.detail || 'Failed to update order');
     }
   };
 
-  const getItemName = (item, lang = 'en') => {
-    if (!item?.menu_item?.name) return 'Item';
-    const name = item.menu_item.name;
-    return typeof name === 'object' ? (name[lang] || name.en) : name;
+  const handleAddMenuItem = async () => {
+    try {
+      await api.post('/api/restaurant-admin/menu', null, {
+        params: {
+          name: JSON.stringify(newItem.name),
+          description: newItem.description,
+          price: parseFloat(newItem.price),
+          image: newItem.image,
+          category: newItem.category
+        }
+      });
+      setShowAddItem(false);
+      setNewItem({ name: { en: '', tr: '', ka: '', ru: '' }, description: '', price: '', image: '', category: 'main' });
+      fetchAdminData();
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Failed to add item');
+    }
+  };
+
+  const handleUpdateMenuItem = async (itemId, data) => {
+    try {
+      await api.put(`/api/restaurant-admin/menu/${itemId}`, null, {
+        params: data
+      });
+      setEditingItem(null);
+      fetchAdminData();
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Failed to update item');
+    }
+  };
+
+  const handleDeleteMenuItem = async (itemId) => {
+    if (!window.confirm('Are you sure you want to delete this item?')) return;
+    try {
+      await api.delete(`/api/restaurant-admin/menu/${itemId}`);
+      fetchAdminData();
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Failed to delete item');
+    }
+  };
+
+  const toggleItemAvailability = async (item) => {
+    try {
+      await api.put(`/api/restaurant-admin/menu/${item.id}`, null, {
+        params: { is_available: !item.is_available }
+      });
+      fetchAdminData();
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Failed to update item');
+    }
   };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-orange-600" />
+        <Loader2 className="w-12 h-12 animate-spin text-[#00A082]" />
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gray-100">
-      {/* Header */}
-      <header className="bg-orange-600 text-white p-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {restaurant?.image && (
-              <img src={restaurant.image} alt={restaurant.name} className="w-10 h-10 rounded-lg object-cover" />
+  // Login Page
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-8">
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Store className="w-8 h-8 text-white" />
+            </div>
+            <h1 className="text-2xl font-bold text-gray-900">Restaurant Admin</h1>
+            <p className="text-gray-500 mt-2">Manage your restaurant on Motana</p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            {loginError && (
+              <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm">
+                {loginError}
+              </div>
             )}
+            
             <div>
-              <p className="font-semibold">{restaurant?.name}</p>
-              <div className="flex items-center gap-2 text-sm text-orange-200">
-                <Star className="w-3 h-3 fill-current" />
-                <span>{restaurant?.rating}</span>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <input
+                type="email"
+                value={loginForm.email}
+                onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+                required
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
+                placeholder="admin@restaurant.com"
+              />
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <input
+                type="password"
+                value={loginForm.password}
+                onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                required
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
+                placeholder="••••••••"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loginLoading}
+              className="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-xl font-semibold transition-colors"
+            >
+              {loginLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : 'Sign In'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // Dashboard
+  return (
+    <div className="min-h-screen bg-gray-100 flex">
+      {/* Sidebar */}
+      <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl transform transition-transform lg:relative lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="p-4 border-b">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center">
+                <Store className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900 text-sm truncate">{restaurant?.name}</h3>
+                <p className="text-xs text-gray-500">{admin?.role}</p>
               </div>
             </div>
-          </div>
-          <div className="flex items-center gap-3">
-            {pendingOrders.length > 0 && (
-              <div className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold animate-pulse">
-                {pendingOrders.length} New Orders!
-              </div>
-            )}
-            <button onClick={onLogout} className="p-2 hover:bg-white/10 rounded-full">
-              <LogOut className="w-5 h-5" />
+            <button onClick={() => setSidebarOpen(false)} className="lg:hidden">
+              <X className="w-5 h-5" />
             </button>
           </div>
         </div>
-      </header>
 
-      {/* Stats Cards */}
-      <div className="max-w-6xl mx-auto p-4 -mt-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white rounded-xl p-4 shadow-sm">
-            <DollarSign className="w-6 h-6 text-green-500 mb-2" />
-            <p className="text-2xl font-bold text-gray-900">€{stats?.today_revenue?.toFixed(2) || '0.00'}</p>
-            <p className="text-sm text-gray-500">Today's Revenue</p>
+        {/* Stats */}
+        <div className="p-4 space-y-3">
+          <div className="bg-green-50 rounded-xl p-3">
+            <div className="text-sm text-green-600">Today's Revenue</div>
+            <div className="text-2xl font-bold text-green-700">₾{stats?.today_revenue?.toFixed(2) || '0.00'}</div>
           </div>
-          <div className="bg-white rounded-xl p-4 shadow-sm">
-            <Package className="w-6 h-6 text-blue-500 mb-2" />
-            <p className="text-2xl font-bold text-gray-900">{stats?.today_orders || 0}</p>
-            <p className="text-sm text-gray-500">Today's Orders</p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-orange-50 rounded-xl p-3">
+              <div className="text-xs text-orange-600">Pending</div>
+              <div className="text-lg font-bold text-orange-700">{stats?.pending_orders || 0}</div>
+            </div>
+            <div className="bg-gray-50 rounded-xl p-3">
+              <div className="text-xs text-gray-500">Today</div>
+              <div className="text-lg font-bold">{stats?.today_orders || 0}</div>
+            </div>
           </div>
-          <div className="bg-white rounded-xl p-4 shadow-sm">
-            <Clock className="w-6 h-6 text-orange-500 mb-2" />
-            <p className="text-2xl font-bold text-gray-900">{stats?.pending_orders || 0}</p>
-            <p className="text-sm text-gray-500">Pending</p>
-          </div>
-          <div className="bg-white rounded-xl p-4 shadow-sm">
-            <Star className="w-6 h-6 text-yellow-500 mb-2" />
-            <p className="text-2xl font-bold text-gray-900">{stats?.rating?.toFixed(1) || '0.0'}</p>
-            <p className="text-sm text-gray-500">{stats?.review_count || 0} reviews</p>
+          <div className="flex items-center gap-2 text-sm">
+            <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+            <span className="font-medium">{stats?.rating || 0}</span>
+            <span className="text-gray-500">({stats?.review_count || 0} reviews)</span>
           </div>
         </div>
-      </div>
 
-      {/* Tabs */}
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="flex gap-2 mb-4">
+        {/* Navigation */}
+        <nav className="p-4 space-y-2">
           <button
             onClick={() => setActiveTab('orders')}
-            className={`flex-1 py-3 rounded-xl font-medium transition-all flex items-center justify-center gap-2 ${
-              activeTab === 'orders' ? 'bg-orange-600 text-white' : 'bg-white text-gray-700'
+            className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
+              activeTab === 'orders' ? 'bg-orange-500 text-white' : 'hover:bg-gray-100'
             }`}
           >
             <Package className="w-5 h-5" />
-            Orders {pendingOrders.length > 0 && `(${pendingOrders.length})`}
+            Orders
+            {pendingOrders.length > 0 && (
+              <span className="ml-auto bg-red-500 text-white text-xs px-2 py-0.5 rounded-full animate-pulse">
+                {pendingOrders.length}
+              </span>
+            )}
           </button>
           <button
             onClick={() => setActiveTab('menu')}
-            className={`flex-1 py-3 rounded-xl font-medium transition-all flex items-center justify-center gap-2 ${
-              activeTab === 'menu' ? 'bg-orange-600 text-white' : 'bg-white text-gray-700'
+            className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
+              activeTab === 'menu' ? 'bg-orange-500 text-white' : 'hover:bg-gray-100'
             }`}
           >
-            <Menu className="w-5 h-5" />
-            Menu ({menuItems.length})
+            <ChefHat className="w-5 h-5" />
+            Menu
+          </button>
+          <button
+            onClick={() => setActiveTab('settings')}
+            className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
+              activeTab === 'settings' ? 'bg-orange-500 text-white' : 'hover:bg-gray-100'
+            }`}
+          >
+            <Settings className="w-5 h-5" />
+            Settings
+          </button>
+        </nav>
+
+        {/* Logout */}
+        <div className="absolute bottom-4 left-4 right-4">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+          >
+            <LogOut className="w-5 h-5" />
+            Logout
           </button>
         </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1">
+        {/* Header */}
+        <header className="bg-white shadow-sm p-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button onClick={() => setSidebarOpen(true)} className="lg:hidden">
+              <MenuIcon className="w-6 h-6" />
+            </button>
+            <h1 className="font-bold text-lg">
+              {activeTab === 'orders' && 'Orders'}
+              {activeTab === 'menu' && 'Menu Management'}
+              {activeTab === 'settings' && 'Restaurant Settings'}
+            </h1>
+          </div>
+          {pendingOrders.length > 0 && (
+            <div className="flex items-center gap-2 bg-red-100 text-red-700 px-3 py-1 rounded-full animate-pulse">
+              <Bell className="w-4 h-4" />
+              <span className="text-sm font-medium">{pendingOrders.length} new orders</span>
+            </div>
+          )}
+        </header>
 
         {/* Content */}
-        {activeTab === 'orders' ? (
-          <div className="space-y-4 pb-8">
-            {/* Pending Orders */}
-            {pendingOrders.length > 0 && (
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                  New Orders
-                </h3>
-                <div className="space-y-3">
-                  {pendingOrders.map(order => (
-                    <OrderCard 
-                      key={order.id} 
-                      order={order}
-                      getItemName={getItemName}
-                      onConfirm={() => updateOrderStatus(order.id, 'confirm')}
-                      onPreparing={() => updateOrderStatus(order.id, 'preparing')}
-                      onCancel={() => updateOrderStatus(order.id, 'cancel')}
-                      isPending={true}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
+        <div className="p-6">
+          {/* Orders Tab */}
+          {activeTab === 'orders' && (
+            <div className="space-y-4">
+              {pendingOrders.length > 0 && (
+                <div className="mb-6">
+                  <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
+                    New Orders
+                  </h2>
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {pendingOrders.map(order => (
+                      <div key={order.id} className="bg-white rounded-xl shadow-sm p-4 border-l-4 border-orange-500">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="font-bold">#{order.id.slice(-6)}</span>
+                          <span className="text-orange-600 font-bold">₾{order.total?.toFixed(2)}</span>
+                        </div>
+                        
+                        {/* Items */}
+                        <div className="space-y-1 mb-3">
+                          {order.items?.map((item, idx) => (
+                            <div key={idx} className="flex justify-between text-sm">
+                              <span>{item.quantity}x {item.name}</span>
+                              <span>₾{(item.price * item.quantity).toFixed(2)}</span>
+                            </div>
+                          ))}
+                        </div>
 
-            {/* All Orders */}
-            <div>
-              <h3 className="font-semibold text-gray-500 mb-3">All Orders</h3>
-              {allOrders.length === 0 ? (
-                <div className="bg-white rounded-xl p-8 text-center">
-                  <Package className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                  <p className="text-gray-500">No orders yet</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {allOrders.slice(0, 20).map(order => (
-                    <OrderCard 
-                      key={order.id} 
-                      order={order}
-                      getItemName={getItemName}
-                      onConfirm={() => updateOrderStatus(order.id, 'confirm')}
-                      onPreparing={() => updateOrderStatus(order.id, 'preparing')}
-                      isPending={false}
-                    />
-                  ))}
+                        {/* Special Instructions */}
+                        {order.special_instructions && (
+                          <p className="text-sm text-gray-500 italic mb-3">
+                            Note: {order.special_instructions}
+                          </p>
+                        )}
+
+                        {/* Address */}
+                        <p className="text-sm text-gray-600 mb-4">
+                          📍 {order.delivery_address?.full_address}
+                        </p>
+
+                        {/* Actions */}
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => updateOrderStatus(order.id, 'confirm')}
+                            className="flex-1 bg-green-500 text-white py-2 rounded-lg font-medium hover:bg-green-600 flex items-center justify-center gap-1"
+                          >
+                            <CheckCircle className="w-4 h-4" />
+                            Accept
+                          </button>
+                          <button
+                            onClick={() => updateOrderStatus(order.id, 'cancel')}
+                            className="flex-1 bg-red-500 text-white py-2 rounded-lg font-medium hover:bg-red-600 flex items-center justify-center gap-1"
+                          >
+                            <XCircle className="w-4 h-4" />
+                            Reject
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
+
+              {/* All Orders */}
+              <h2 className="text-lg font-bold mb-4">All Orders</h2>
+              <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Order ID</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Items</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Total</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Status</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {orders.map(order => (
+                      <tr key={order.id} className="hover:bg-gray-50">
+                        <td className="px-4 py-3 font-medium">#{order.id.slice(-6)}</td>
+                        <td className="px-4 py-3 text-sm text-gray-600">
+                          {order.items?.map(i => `${i.quantity}x ${i.name}`).join(', ').substring(0, 40)}...
+                        </td>
+                        <td className="px-4 py-3 font-medium">₾{order.total?.toFixed(2)}</td>
+                        <td className="px-4 py-3">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            order.status === 'delivered' ? 'bg-green-100 text-green-700' :
+                            order.status === 'cancelled' ? 'bg-red-100 text-red-700' :
+                            order.status === 'preparing' ? 'bg-yellow-100 text-yellow-700' :
+                            order.status === 'confirmed' ? 'bg-blue-100 text-blue-700' :
+                            'bg-gray-100 text-gray-700'
+                          }`}>
+                            {order.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          {order.status === 'confirmed' && (
+                            <button
+                              onClick={() => updateOrderStatus(order.id, 'preparing')}
+                              className="text-sm text-orange-600 hover:text-orange-700 font-medium"
+                            >
+                              Start Preparing
+                            </button>
+                          )}
+                          {order.status === 'preparing' && (
+                            <button
+                              onClick={() => updateOrderStatus(order.id, 'ready')}
+                              className="text-sm text-green-600 hover:text-green-700 font-medium"
+                            >
+                              Mark Ready
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className="space-y-4 pb-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {menuItems.map(item => (
-                <div key={item.id} className="bg-white rounded-xl overflow-hidden shadow-sm">
-                  <img src={item.image} alt="" className="w-full h-32 object-cover" />
-                  <div className="p-4">
-                    <div className="flex items-start justify-between">
+          )}
+
+          {/* Menu Tab */}
+          {activeTab === 'menu' && (
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-lg font-bold">Menu Items</h2>
+                <button
+                  onClick={() => setShowAddItem(true)}
+                  className="flex items-center gap-2 bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Item
+                </button>
+              </div>
+
+              {/* Add Item Modal */}
+              {showAddItem && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+                  <div className="bg-white rounded-xl p-6 w-full max-w-md">
+                    <h3 className="font-bold text-lg mb-4">Add Menu Item</h3>
+                    <div className="space-y-4">
                       <div>
-                        <p className="font-semibold text-gray-900">
-                          {typeof item.name === 'object' ? item.name.en : item.name}
-                        </p>
-                        <p className="text-sm text-gray-500 line-clamp-1">{item.description}</p>
+                        <label className="block text-sm font-medium mb-1">Name (English)</label>
+                        <input
+                          type="text"
+                          value={newItem.name.en}
+                          onChange={(e) => setNewItem({ ...newItem, name: { ...newItem.name, en: e.target.value } })}
+                          className="w-full px-3 py-2 border rounded-lg"
+                        />
                       </div>
-                      <p className="font-bold text-orange-600">€{item.price?.toFixed(2)}</p>
-                    </div>
-                    <div className="flex items-center justify-between mt-3">
-                      <span className={`text-xs px-2 py-1 rounded-full ${
-                        item.is_available !== false ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                      }`}>
-                        {item.is_available !== false ? 'Available' : 'Unavailable'}
-                      </span>
-                      <span className="text-xs text-gray-400">{item.category}</span>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">Description</label>
+                        <input
+                          type="text"
+                          value={newItem.description}
+                          onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">Price (₾)</label>
+                        <input
+                          type="number"
+                          value={newItem.price}
+                          onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">Image URL</label>
+                        <input
+                          type="text"
+                          value={newItem.image}
+                          onChange={(e) => setNewItem({ ...newItem, image: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg"
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => setShowAddItem(false)}
+                          className="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={handleAddMenuItem}
+                          className="flex-1 bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600"
+                        >
+                          Add Item
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
-              ))}
+              )}
+
+              {/* Menu Items Grid */}
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {menuItems.map(item => (
+                  <div key={item.id} className={`bg-white rounded-xl shadow-sm overflow-hidden ${!item.is_available && 'opacity-60'}`}>
+                    <img src={item.image} alt={item.name?.en} className="w-full h-32 object-cover" />
+                    <div className="p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <h3 className="font-bold">{item.name?.en || item.name}</h3>
+                        <span className="font-bold text-orange-600">₾{item.price}</span>
+                      </div>
+                      <p className="text-sm text-gray-500 mb-3">{item.description}</p>
+                      <div className="flex items-center justify-between">
+                        <button
+                          onClick={() => toggleItemAvailability(item)}
+                          className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            item.is_available ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                          }`}
+                        >
+                          {item.is_available ? 'Available' : 'Unavailable'}
+                        </button>
+                        <button
+                          onClick={() => handleDeleteMenuItem(item.id)}
+                          className="p-1 text-red-500 hover:bg-red-50 rounded"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+
+          {/* Settings Tab */}
+          {activeTab === 'settings' && (
+            <div className="max-w-2xl">
+              <div className="bg-white rounded-xl shadow-sm p-6">
+                <h2 className="font-bold text-lg mb-6">Restaurant Settings</h2>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Restaurant Name</label>
+                    <input
+                      type="text"
+                      value={restaurant?.name || ''}
+                      readOnly
+                      className="w-full px-4 py-2 border rounded-lg bg-gray-50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Delivery Time</label>
+                    <input
+                      type="text"
+                      value={restaurant?.delivery_time || ''}
+                      placeholder="e.g., 20-30"
+                      className="w-full px-4 py-2 border rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Delivery Fee (₾)</label>
+                    <input
+                      type="number"
+                      value={restaurant?.delivery_fee || 0}
+                      className="w-full px-4 py-2 border rounded-lg"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between py-3 border-t">
+                    <div>
+                      <p className="font-medium">Restaurant Status</p>
+                      <p className="text-sm text-gray-500">Accept orders when active</p>
+                    </div>
+                    <button
+                      className={`px-4 py-2 rounded-lg font-medium ${
+                        restaurant?.is_active 
+                          ? 'bg-green-100 text-green-700' 
+                          : 'bg-red-100 text-red-700'
+                      }`}
+                    >
+                      {restaurant?.is_active ? 'Active' : 'Inactive'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
-};
-
-const OrderCard = ({ order, getItemName, onConfirm, onPreparing, onCancel, isPending }) => {
-  const statusColors = {
-    pending: 'bg-yellow-100 text-yellow-700',
-    confirmed: 'bg-blue-100 text-blue-700',
-    preparing: 'bg-orange-100 text-orange-700',
-    on_the_way: 'bg-purple-100 text-purple-700',
-    delivered: 'bg-green-100 text-green-700',
-    cancelled: 'bg-red-100 text-red-700',
-  };
-
-  return (
-    <div className={`bg-white rounded-xl p-4 shadow-sm ${isPending ? 'border-2 border-orange-300' : ''}`}>
-      <div className="flex items-start justify-between mb-3">
-        <div>
-          <p className="font-semibold text-gray-900">Order #{order.id?.slice(0, 8)}</p>
-          <p className="text-sm text-gray-500">
-            {new Date(order.created_at).toLocaleTimeString()}
-          </p>
-        </div>
-        <div className="text-right">
-          <p className="font-bold text-orange-600">€{order.total?.toFixed(2)}</p>
-          <span className={`text-xs px-2 py-1 rounded-full ${statusColors[order.status] || 'bg-gray-100'}`}>
-            {order.status?.replace('_', ' ')}
-          </span>
-        </div>
-      </div>
-
-      {/* Items */}
-      <div className="bg-gray-50 rounded-lg p-3 mb-3">
-        {order.items?.map((item, idx) => (
-          <div key={idx} className="flex justify-between text-sm py-1">
-            <span>{item.quantity}x {getItemName(item)}</span>
-            <span className="text-gray-500">€{((item.menu_item?.price || 0) * item.quantity).toFixed(2)}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Customer & Address */}
-      <div className="text-sm text-gray-600 mb-3">
-        <p>📍 {order.delivery_address?.full_address}</p>
-        {order.customer && <p>👤 {order.customer.name}</p>}
-      </div>
-
-      {/* Actions */}
-      {order.status === 'pending' && (
-        <div className="flex gap-2">
-          <Button onClick={onConfirm} className="flex-1 bg-green-600 hover:bg-green-700 text-white">
-            <CheckCircle className="w-4 h-4 mr-2" /> Confirm
-          </Button>
-          <Button onClick={onCancel} variant="outline" className="text-red-600 border-red-200">
-            <XCircle className="w-4 h-4" />
-          </Button>
-        </div>
-      )}
-      {order.status === 'confirmed' && (
-        <Button onClick={onPreparing} className="w-full bg-orange-600 hover:bg-orange-700 text-white">
-          Start Preparing
-        </Button>
-      )}
-    </div>
-  );
-};
-
-// Main Restaurant Page
-const RestaurantPage = () => {
-  const { admin, restaurant, token, loading, login, register, logout, isAuthenticated } = useRestaurantAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-orange-600 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-white" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <RestaurantLogin onLogin={login} onRegister={register} />;
-  }
-
-  return <RestaurantDashboard admin={admin} restaurant={restaurant} token={token} onLogout={logout} />;
 };
 
 export default RestaurantPage;
