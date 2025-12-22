@@ -24,6 +24,8 @@ import RatingModal from './components/RatingModal';
 import Footer from './components/Footer';
 import CourierPage from './pages/CourierPage';
 import RestaurantPage from './pages/RestaurantPage';
+import CourierRegister from './pages/CourierRegister';
+import RestaurantRegister from './pages/RestaurantRegister';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider, useCart } from './context/CartContext';
