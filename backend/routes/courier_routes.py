@@ -103,8 +103,8 @@ async def login_courier(email: str, password: str):
     if not verify_password(password, courier["hashed_password"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    access_token = create_access_token(courier["id"])
-    refresh_token = create_refresh_token(courier["id"])
+    access_token = create_access_token({"sub": courier["id"]})
+    refresh_token = create_refresh_token({"sub": courier["id"]})
     
     courier_response = {k: v for k, v in courier.items() if k not in ["_id", "hashed_password"]}
     
