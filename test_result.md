@@ -191,15 +191,75 @@ backend:
 
   - task: "Restaurant Admin API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/routes/restaurant_admin_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Restaurant admin login working. Dashboard with Orders, Menu, Reports, Couriers tabs functional."
+
+  - task: "Super Admin API"
+    implemented: true
+    working: true
+    file: "/app/backend/routes/super_admin_routes.py"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
-      - working: "NA"
+      - working: true
         agent: "main"
-        comment: "Restaurant admin login, order management, menu editing endpoints created"
+        comment: "Super admin panel for approving courier/restaurant registrations. Login, dashboard, approve/reject endpoints all working."
+
+  - task: "Courier Registration API"
+    implemented: true
+    working: true
+    file: "/app/backend/routes/courier_registration_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Courier self-registration with pending approval status"
+
+  - task: "Restaurant Registration API"
+    implemented: true
+    working: true
+    file: "/app/backend/routes/restaurant_registration_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Restaurant self-registration with pending approval status"
+
+  - task: "Admin Reports API"
+    implemented: true
+    working: true
+    file: "/app/backend/routes/admin_reports_routes.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Sales reports, popular items, hourly distribution, ratings breakdown endpoints"
+
+  - task: "Menu Extras API"
+    implemented: true
+    working: true
+    file: "/app/backend/routes/menu_extras_routes.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "CRUD for menu extras (sauces, toppings) and removable ingredients"
 
   - task: "Stripe Payment API"
     implemented: true
@@ -304,11 +364,47 @@ frontend:
     file: "/app/frontend/src/pages/RestaurantPage.jsx"
     stuck_count: 0
     priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Restaurant admin dashboard with Orders, Menu, Reports, Couriers tabs. Courier assignment UI working."
+
+  - task: "Super Admin Panel Page"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/SuperAdminPage.jsx"
+    stuck_count: 0
+    priority: "high"
     needs_retesting: true
     status_history:
       - working: true
         agent: "main"
-        comment: "Restaurant admin login page displays at /restaurant"
+        comment: "Super admin dashboard at /admin with courier/restaurant approval management. Dark theme design."
+
+  - task: "Courier Registration Page"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/CourierRegister.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Courier self-registration form at /courier/register"
+
+  - task: "Restaurant Registration Page"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/RestaurantRegister.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Restaurant partner registration form at /restaurant/register"
 
   - task: "Star Rating Component"
     implemented: true
@@ -342,11 +438,11 @@ metadata:
 
 test_plan:
   current_focus:
+    - "Super Admin approval flow"
+    - "Courier registration and approval flow"
+    - "Restaurant registration and approval flow"
+    - "Courier-Restaurant order assignment"
     - "Complete order flow with cash payment"
-    - "Grocery store product display"
-    - "Pharmacy store product display"
-    - "Courier Panel login flow"
-    - "Restaurant Admin login flow"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -354,22 +450,47 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: |
-      Major update completed:
-      1. Added Google OAuth integration (needs Google Client ID)
-      2. Added Stripe payment integration (mock key configured)
-      3. Added Grocery stores with 22 products (dairy, bakery, fruits, vegetables, drinks, snacks)
-      4. Added Pharmacies with 18 products (pain relief, cold/flu, vitamins, first aid, skincare)
-      5. Created Courier Panel with map (OpenStreetMap/Leaflet) at /courier
-      6. Created Restaurant Admin Panel at /restaurant
-      7. Added Star-based rating system
-      8. Updated all prices to Georgian Lari (₾)
+      MAJOR UPDATE - Full Admin System Implementation:
       
-      Test credentials:
+      1. Super Admin Panel (/admin):
+         - Dashboard with platform stats (pending registrations, revenue, users)
+         - Courier management: view/approve/reject registrations
+         - Restaurant management: view/approve/reject registrations
+         - Order overview
+         
+      2. Courier Registration Flow:
+         - Self-registration form at /courier/register
+         - Registration saved with "pending" approval status
+         - Super admin can approve/reject from /admin panel
+         - Approved couriers can login and accept orders
+         
+      3. Restaurant Registration Flow:
+         - Partner registration form at /restaurant/register
+         - Creates restaurant + admin account with "pending" status
+         - Super admin can approve/reject from /admin panel
+         - Approved restaurant admins can login and manage orders/menu
+         
+      4. Restaurant Admin Enhanced Features:
+         - Orders tab with courier assignment
+         - Menu management with extras/removables
+         - Sales reports and analytics
+         - Available couriers list
+         
+      5. Courier-Restaurant Matching:
+         - Restaurant admin can assign available couriers to orders
+         - Couriers see assigned orders in their panel
+         - Status updates flow: pending -> confirmed -> preparing -> on_the_way -> delivered
+      
+      Test Credentials:
       - User: test@motana.com / test1234
-      - Courier: Need to test login endpoint
-      - Restaurant Admin: Need to test login endpoint
+      - Courier: courier@motana.com / courier1234 (already approved)
+      - Restaurant Admin: admin@restaurant.com / admin1234
+      - Super Admin: superadmin@motana.com / super1234
       
-      Priority testing: 
-      1. Main app categories navigation
-      2. Grocery/Pharmacy product modals
-      3. Courier and Restaurant admin login pages
+      Priority Testing:
+      1. Super Admin login and dashboard at /admin
+      2. Courier registration at /courier/register -> approval in /admin
+      3. Restaurant registration at /restaurant/register -> approval in /admin
+      4. Order flow: place order -> restaurant confirms -> assigns courier -> courier delivers
+      
+      Google OAuth and Stripe are scaffolded but need real API keys for full testing.
